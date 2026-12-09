@@ -8,3 +8,8 @@ LocalSigning.xcconfig
 *.p12
 *.p8
 *.mobileprovision
+node_modules/
+package-lock.json
+dist/
+.astro/
+.wrangler/

@@ -1,0 +1,54 @@
+---
+/**
+ * Support Route (/support) — zero JS, zero project catalog clutter.
+ */
+import UtilityLayout from '../layouts/UtilityLayout.astro';
+import { STUDIO } from '../data/vessels';
+---
+
+<UtilityLayout
+  title="Support — Bulkhead Studio"
+  description="Support channels for Bulkhead Studio: GitHub and support@bulkhead.studio."
+  kicker="Support & Contact"
+  heading="Support"
+  lead="Bug reports, hardware compatibility notes, and security reports are handled via GitHub or direct email."
+  canonicalPath="/support"
+>
+  <div class="manifest-grid">
+    <div class="manifest-row">
+      <div class="manifest-key">GitHub Organization</div>
+      <div class="manifest-val">
+        Open an issue in the relevant repository under{' '}
+        <a href={STUDIO.orgUrl} rel="noopener noreferrer" target="_blank">
+          github.com/Bulkhead-Studio ↗
+        </a>
+        .
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Direct Email</div>
+      <div class="manifest-val">
+        <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Security Advisories</div>
+      <div class="manifest-val">
+        Report vulnerabilities privately via{' '}
+        <a href={STUDIO.securityUrl} rel="noopener noreferrer" target="_blank">
+          GitHub Security Advisories ↗
+        </a>
+        .
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Privacy Policy</div>
+      <div class="manifest-val">
+        <a href="/privacy">bulkhead.studio/privacy</a> — Data Not Collected.
+      </div>
+    </div>
+  </div>
+</UtilityLayout>

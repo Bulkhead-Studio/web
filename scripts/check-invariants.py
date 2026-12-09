@@ -90,6 +90,116 @@ def check_private(root: Path) -> tuple[str, str]:
     return "pass", r.stdout.strip()
 
 
+REQUIRED_DIST_ROUTES = (
+    "index.html",
+    "404.html",
+    "privacy/index.html",
+    "support/index.html",
+    "tare/privacy/index.html",
+    "knurl/privacy/index.html",
+    "gram/privacy/index.html",
+    "messanen/privacy/index.html",
+)
+
+ZERO_JS_ROUTES = (
+    "404.html",
+    "privacy/index.html",
+    "support/index.html",
+    "tare/privacy/index.html",
+    "knurl/privacy/index.html",
+    "gram/privacy/index.html",
+    "messanen/privacy/index.html",
+)
+
+UNLISTED_PRIVACY_ROUTES = (
+    "tare/privacy/index.html",
+    "knurl/privacy/index.html",
+    "gram/privacy/index.html",
+    "messanen/privacy/index.html",
+)
+
+FORBIDDEN_HOME_PROJECT_RE = re.compile(
+    r"\b(?:tare|knurl|gram|messanen|telegraph|quack)\b",
+    re.IGNORECASE,
+)
+
+FORBIDDEN_THIRD_PARTY_RE = re.compile(
+    r"fonts\.googleapis\.com|fonts\.gstatic\.com|googletagmanager\.com|google-analytics\.com|"
+    r"plausible\.io|posthog\.com|segment\.com|hotjar\.com|clarity\.ms|connect\.facebook\.net",
+    re.IGNORECASE,
+)
+
+
+def check_cloudflare_csp(root: Path) -> tuple[str, str]:
+    headers_path = root / "public" / "_headers"
+    wrangler_path = root / "wrangler.json"
+    if not headers_path.is_file():
+        return "fail", "missing public/_headers -> add Cloudflare strict CSP & security headers"
+    if not wrangler_path.is_file():
+        return "fail", "missing wrangler.json -> configure Cloudflare Workers Static Assets"
+    try:
+        wcfg = json.loads(wrangler_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return "fail", f"invalid wrangler.json: {exc}"
+    if wcfg.get("assets", {}).get("directory") != "./dist":
+        return "fail", "wrangler.json assets.directory must be './dist'"
+    csp = ""
+    for line in headers_path.read_text(encoding="utf-8").splitlines():
+        stripped = line.strip()
+        if stripped.lower().startswith("content-security-policy:"):
+            csp = stripped.split(":", 1)[1].strip()
+            break
+    if not csp:
+        return "fail", "public/_headers missing Content-Security-Policy header"
+    required_tokens = ("default-src 'none'", "script-src 'self'", "style-src 'self'", "connect-src 'none'", "frame-ancestors 'none'")
+    missing = [tok for tok in required_tokens if tok not in csp]
+    if missing:
+        return "fail", f"CSP missing required directives: {', '.join(missing)}"
+    for forbidden in ("'unsafe-inline'", "'unsafe-eval'"):
+        if forbidden in csp:
+            return "fail", f"CSP must not allow {forbidden} -> keep external CSS/JS only"
+    return "pass", "Cloudflare wrangler.json + public/_headers strict CSP verified (connect-src 'none', zero unsafe-inline)"
+
+
+def check_dist_invariants(root: Path) -> tuple[str, str]:
+    dist = root / "dist"
+    if not dist.is_dir():
+        return "pass", "dist/ not built yet (run `npm run build` to verify static output)"
+    errors: list[str] = []
+    if (dist / "docs").exists():
+        errors.append("dist/docs/ exists -> remove documentation routes")
+    for rel in REQUIRED_DIST_ROUTES:
+        if not (dist / rel).is_file():
+            errors.append(f"missing built route dist/{rel}")
+    inline_script_re = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
+    any_script_re = re.compile(r"<script\b", re.IGNORECASE)
+    inline_style_re = re.compile(r"<style\b", re.IGNORECASE)
+    html_files = sorted(dist.rglob("*.html"))
+    for p in html_files:
+        rel = p.relative_to(dist).as_posix()
+        txt = p.read_text(encoding="utf-8", errors="replace")
+        if inline_script_re.search(txt):
+            errors.append(f"dist/{rel}: inline <script> breaks strict CSP script-src 'self'")
+        if inline_style_re.search(txt):
+            errors.append(f"dist/{rel}: inline <style> breaks strict CSP style-src 'self'")
+        if rel in ZERO_JS_ROUTES and any_script_re.search(txt):
+            errors.append(f"dist/{rel}: utility route must ship 0 B JS")
+        if rel in UNLISTED_PRIVACY_ROUTES and 'name="robots" content="noindex, nofollow"' not in txt:
+            errors.append(f"dist/{rel}: unlisted App Store privacy route missing noindex meta tag")
+        if rel == "index.html" and FORBIDDEN_HOME_PROJECT_RE.search(txt):
+            errors.append("dist/index.html: stealth monolith homepage must not expose individual project names")
+        if FORBIDDEN_THIRD_PARTY_RE.search(txt):
+            errors.append(f"dist/{rel}: forbidden third-party tracker/CDN origin detected")
+    for asset in sorted(dist.rglob("*")):
+        if asset.is_file() and asset.suffix.lower() in {".js", ".css"}:
+            txt = asset.read_text(encoding="utf-8", errors="replace")
+            if FORBIDDEN_THIRD_PARTY_RE.search(txt):
+                errors.append(f"dist/{asset.relative_to(dist).as_posix()}: forbidden third-party origin detected")
+    if errors:
+        return "fail", "; ".join(errors[:5])
+    return "pass", f"dist/ verified ({len(html_files)} pages, 0 inline scripts/styles, 0 trackers)"
+
+
 def check_makefile_fail_closed(root: Path) -> tuple[str, str]:
     mk = root / "Makefile"
     if not mk.is_file():
@@ -113,7 +223,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             r = run_cmd(["bash", str(gate), "--self-test"])
             if r.returncode != 0:
                 errors.append(f"{name} --self-test failed: {(r.stderr or r.stdout).strip()}")
-    # 2. Verify syntax & Makefile checks catch synthetic defects
+    # 2. Verify syntax, Makefile, CSP & dist negative controls catch synthetic defects
     with tempfile.TemporaryDirectory() as td:
         p = Path(td)
         (p / "bad.py").write_text("def broken(:\n    pass\n", encoding="utf-8")
@@ -124,9 +234,33 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         st_mk, _ = check_makefile_fail_closed(p)
         if st_mk != "fail":
             errors.append("check_makefile_fail_closed missed silent Skipping")
+        (p / "wrangler.json").write_text(json.dumps({"assets": {"directory": "./dist"}}), encoding="utf-8")
+        (p / "public").mkdir()
+        (p / "public" / "_headers").write_text("/*\n  Content-Security-Policy: default-src 'self' 'unsafe-inline'\n", encoding="utf-8")
+        st_csp, _ = check_cloudflare_csp(p)
+        if st_csp != "fail":
+            errors.append("check_cloudflare_csp missed unsafe-inline/missing connect-src")
+        d = p / "dist"
+        for rel in REQUIRED_DIST_ROUTES:
+            target = d / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            meta = '<meta name="robots" content="noindex, nofollow">' if rel in UNLISTED_PRIVACY_ROUTES else ""
+            target.write_text(f"<!doctype html><html><head>{meta}</head><body>ok</body></html>", encoding="utf-8")
+        (d / "index.html").write_text("<!doctype html><script>alert(1)</script>", encoding="utf-8")
+        st_dist, _ = check_dist_invariants(p)
+        if st_dist != "fail":
+            errors.append("check_dist_invariants missed inline <script>")
+        (d / "index.html").write_text("<!doctype html><link href='https://fonts.googleapis.com/css'>", encoding="utf-8")
+        st_track, _ = check_dist_invariants(p)
+        if st_track != "fail":
+            errors.append("check_dist_invariants missed third-party font/tracker origin")
+        (d / "index.html").write_text("<!doctype html><p>Tare app</p>", encoding="utf-8")
+        st_stealth, _ = check_dist_invariants(p)
+        if st_stealth != "fail":
+            errors.append("check_dist_invariants missed project name leak on stealth homepage")
     if errors:
         return "fail", "; ".join(errors)
-    return "pass", "self-tests ok (docs, private, syntax, makefile negative controls)"
+    return "pass", "self-tests ok (docs, private, syntax, makefile, csp, dist negative controls)"
 
 
 def main() -> int:
@@ -142,6 +276,8 @@ def main() -> int:
         ("script-syntax", check_script_syntax),
         ("check-docs", check_docs),
         ("check-private", check_private),
+        ("cloudflare-csp", check_cloudflare_csp),
+        ("dist-invariants", check_dist_invariants),
         ("makefile-fail-closed", check_makefile_fail_closed),
     ]
     if args.self_test:

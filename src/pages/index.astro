@@ -1,0 +1,131 @@
+---
+/**
+ * Bulkhead Studio (bulkhead.studio) — Full-bleed Machined Bulkhead Hull Plate.
+ * The canonical Watertight Seal geometry IS the architecture: twin compartments divided
+ * by an interactive, scrubbable vertical bulkhead seam & rotary locking core.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BulkheadInstrument from '../components/BulkheadInstrument.astro';
+import { DOMAINS, STUDIO } from '../data/vessels';
+---
+
+<BaseLayout
+  title="Bulkhead Studio — One-Man Agentic Software Factory"
+  description="One-man agentic software factory building watertight, local-first software across Apple platforms, health & biometrics, local AI & inference, smart home hardware, and tools."
+  canonicalPath="/"
+  currentPath="/"
+  showTelemetry={true}
+>
+  <main id="main" class="hull-monolith" data-hull data-state="sealed">
+    <!-- Corner machined registration marks -->
+    <span class="reg reg--tl" aria-hidden="true"></span>
+    <span class="reg reg--tr" aria-hidden="true"></span>
+    <span class="reg reg--bl" aria-hidden="true"></span>
+    <span class="reg reg--br" aria-hidden="true"></span>
+
+    <!-- COMPARTMENT A: Studio Thesis & Local Hardware Posture -->
+    <section class="compartment compartment--a specular-surface" aria-labelledby="hero-heading">
+      <div class="compartment-top">
+        <span class="compartment-code mono">
+          <span class="led led--sm" aria-hidden="true"></span>
+          COMPARTMENT A // LOCAL HARDWARE
+        </span>
+        <span class="compartment-stamp mono">BH-00</span>
+      </div>
+
+      <div class="compartment-core">
+        <h1 id="hero-heading" class="monolith-title">
+          <span class="title-line">One-man</span>
+          <span class="title-line">agentic</span>
+          <span class="title-line title-line--metal">software factory.</span>
+        </h1>
+
+        <p class="monolith-manifesto">
+          Watertight, local-first software forged by one operator and autonomous agent fleets. Executed on your own silicon — zero cloud bloat, zero trackers, zero lock-in.
+        </p>
+
+        <div class="monolith-actions">
+          <a
+            class="btn btn--primary"
+            href={STUDIO.orgUrl}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+          <a class="btn btn--ghost" href="/privacy">Privacy</a>
+          <a class="btn btn--ghost" href="/support">Support</a>
+        </div>
+      </div>
+
+      <div class="hull-spec-strip" aria-label="Operating specification">
+        <div class="spec-cell">
+          <span class="spec-k mono">OPERATOR</span>
+          <span class="spec-v mono">01 HUMAN + FLEET</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-k mono">TELEMETRY</span>
+          <span class="spec-v mono spec-v--emerald">0 BYTES</span>
+        </div>
+        <div class="spec-cell">
+          <span class="spec-k mono">RUNTIME</span>
+          <span class="spec-v mono spec-v--brass">ON-DEVICE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHYSICAL BULKHEAD SEAM & ROTARY WATERTIGHT SEAL CORE -->
+    <BulkheadInstrument />
+
+    <!-- COMPARTMENT B: Five Stamped Industrial Craft Domains -->
+    <section class="compartment compartment--b specular-surface" aria-labelledby="domains-heading">
+      <div class="compartment-top">
+        <span class="compartment-code compartment-code--brass mono">
+          <span class="led led--sm led--brass" aria-hidden="true"></span>
+          COMPARTMENT B // DOMAINS (05)
+        </span>
+        <span class="compartment-stamp mono" data-azimuth-readout>AZ 000°</span>
+      </div>
+
+      <h2 id="domains-heading" class="sr-only">Five craft domains</h2>
+
+      <ol class="domain-rails" data-domain-rails>
+        {
+          DOMAINS.map((domain) => (
+            <li
+              class="domain-rail"
+              data-domain-rail
+              data-deg={domain.deg}
+              data-index={domain.index}
+              data-title={domain.title}
+              data-accent={domain.accent}
+              tabindex="0"
+            >
+              <div class="rail-idx mono">
+                <span class="rail-num">{domain.index}</span>
+                <span class="rail-az">{domain.azimuth}</span>
+              </div>
+
+              <div class="rail-copy">
+                <div class="rail-title-row">
+                  <h3 class="rail-title">{domain.title}</h3>
+                  <span class:list={['rail-tag', 'mono', domain.accent === 'brass' && 'rail-tag--brass']}>
+                    {domain.tag}
+                  </span>
+                </div>
+                <p class="rail-detail">{domain.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="compartment-foot mono">
+        <span>ROTATE CENTER SEAL · INSPECT RAILS</span>
+        <span>MIT · DETERMINISTIC</span>
+      </div>
+    </section>
+  </main>
+
+  <script src="../scripts/instrument.ts"></script>
+</BaseLayout>

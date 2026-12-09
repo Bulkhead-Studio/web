@@ -1,0 +1,110 @@
+---
+/**
+ * Rotary Watertight Seal Locking Core mounted directly on the center bulkhead seam.
+ * Supports pointer drag scrubbing of the physical hull seam, click detent cycling,
+ * keyboard arrow control, and synchronized azimuth lock on domain hover.
+ */
+const ticks = Array.from({ length: 36 }, (_, idx) => {
+  const angle = idx * 10;
+  const isCardinal = idx % 9 === 0;
+  const isMajor = idx % 3 === 0;
+  const rOuter = 472;
+  const rInner = isCardinal ? 412 : isMajor ? 434 : 450;
+  const rad = ((angle - 90) * Math.PI) / 180;
+  return {
+    x1: +(512 + rInner * Math.cos(rad)).toFixed(1),
+    y1: +(512 + rInner * Math.sin(rad)).toFixed(1),
+    x2: +(512 + rOuter * Math.cos(rad)).toFixed(1),
+    y2: +(512 + rOuter * Math.sin(rad)).toFixed(1),
+    isCardinal,
+    isMajor,
+  };
+});
+---
+
+<div class="seam-track" data-seam-track>
+  <div class="seam-line" aria-hidden="true"></div>
+
+  <div
+    class="seal-handle"
+    data-seam-handle
+    role="slider"
+    tabindex="0"
+    aria-label="Bulkhead seam position and rotary seal lock. Drag horizontally or use arrow keys."
+    aria-valuemin="38"
+    aria-valuemax="64"
+    aria-valuenow="50"
+    aria-valuetext="50% balanced — Watertight Seal engaged at 000 degrees"
+  >
+    <svg class="seal-wheel" viewBox="0 0 1024 1024" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="coreHull" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#141A23" />
+          <stop offset="100%" stop-color="#080B0F" />
+        </linearGradient>
+        <linearGradient id="coreMetal" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#F2F5F9" />
+          <stop offset="100%" stop-color="#A8B3C2" />
+        </linearGradient>
+        <mask id="coreCut">
+          <rect width="1024" height="1024" fill="white" />
+          <rect x="486" y="210" width="52" height="604" fill="black" />
+          <circle cx="512" cy="512" r="98" fill="black" />
+        </mask>
+      </defs>
+
+      <!-- Machined housing -->
+      <circle cx="512" cy="512" r="494" fill="url(#coreHull)" stroke="rgba(236, 239, 244, 0.22)" stroke-width="5" />
+      <circle cx="512" cy="512" r="384" fill="none" stroke="rgba(236, 239, 244, 0.1)" stroke-width="3" />
+
+      <!-- Rotating graduated bezel ring -->
+      <g class="seal-bezel" data-seal-bezel>
+        <circle
+          cx="512"
+          cy="512"
+          r="356"
+          fill="none"
+          class="seal-status-ring"
+          stroke-width="4"
+          stroke-dasharray="14 22"
+        />
+        {
+          ticks.map((t) => (
+            <line
+              x1={t.x1}
+              y1={t.y1}
+              x2={t.x2}
+              y2={t.y2}
+              stroke={t.isCardinal ? '#C99D54' : t.isMajor ? 'rgba(236, 239, 244, 0.45)' : 'rgba(236, 239, 244, 0.16)'}
+              stroke-width={t.isCardinal ? '7' : t.isMajor ? '4' : '2.5'}
+            />
+          ))
+        }
+        <!-- Brass azimuth index pointer at 12 o'clock -->
+        <polygon points="512,56 492,98 532,98" fill="#C99D54" />
+      </g>
+
+      <!-- Canonical Watertight Seal mark -->
+      <path
+        d="M 346 286 H 678 L 738 346 V 678 L 678 738 H 346 L 286 678 V 346 Z"
+        fill="url(#coreMetal)"
+        mask="url(#coreCut)"
+      />
+      <circle cx="512" cy="512" r="44" fill="#ECEFF4" />
+    </svg>
+
+    <span class="seal-badge mono" data-seal-badge>000°</span>
+  </div>
+
+  <div class="seam-detents" role="group" aria-label="Bulkhead seam presets">
+    <button type="button" class="detent-btn" data-detent="60" aria-pressed="false" title="Expand Local Hardware compartment">
+      A
+    </button>
+    <button type="button" class="detent-btn" data-detent="50" aria-pressed="true" title="Balanced watertight seal">
+      00
+    </button>
+    <button type="button" class="detent-btn" data-detent="42" aria-pressed="false" title="Expand Agentic Factory compartment">
+      B
+    </button>
+  </div>
+</div>

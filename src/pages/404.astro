@@ -1,0 +1,21 @@
+---
+/**
+ * Custom 404 route — zero JS.
+ */
+import UtilityLayout from '../layouts/UtilityLayout.astro';
+---
+
+<UtilityLayout
+  title="404 — Compartment Not Found — Bulkhead Studio"
+  description="The requested route does not exist on bulkhead.studio."
+  kicker="HTTP 404"
+  heading="Compartment not found."
+  lead="This route does not exist on bulkhead.studio. Return to the main showcase or inspect our privacy manifests."
+  canonicalPath="/404"
+>
+  <div class="hero-actions">
+    <a class="btn btn--primary" href="/">Return Home</a>
+    <a class="btn btn--secondary" href="/privacy">Privacy Policy</a>
+    <a class="btn btn--secondary" href="/support">Support</a>
+  </div>
+</UtilityLayout>

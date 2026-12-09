@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bulkhead-studio",
+  "compatibility_date": "2026-12-09",
+  "workers_dev": false,
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    {
+      "pattern": "bulkhead.studio",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.bulkhead.studio",
+      "custom_domain": true
+    }
+  ]
+}

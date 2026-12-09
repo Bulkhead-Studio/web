@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <defs>
+    <linearGradient id="ogBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E1218"/>
+      <stop offset="100%" stop-color="#090C10"/>
+    </linearGradient>
+    <linearGradient id="ogMetal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECEFF4"/>
+      <stop offset="100%" stop-color="#B9C2CE"/>
+    </linearGradient>
+    <mask id="ogSealCut">
+      <rect width="1024" height="1024" fill="white"/>
+      <rect x="488" y="180" width="48" height="664" fill="black"/>
+      <circle cx="512" cy="512" r="96" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="1200" height="630" fill="url(#ogBg)"/>
+  <rect x="36" y="36" width="1128" height="558" fill="none" stroke="#ECEFF4" stroke-opacity="0.10" stroke-width="1"/>
+  <line x1="760" y1="36" x2="760" y2="594" stroke="#ECEFF4" stroke-opacity="0.08" stroke-width="1"/>
+  <g transform="translate(88 156)">
+    <circle cx="6" cy="-42" r="4" fill="#3F9972"/>
+    <text x="20" y="-37" fill="#9AA5B4" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" letter-spacing="2.4">WATERTIGHT BY DEFAULT · LOCAL-FIRST</text>
+    <text x="0" y="42" fill="#ECEFF4" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif" font-size="68" font-weight="600" letter-spacing="-2.2">Bulkhead Studio</text>
+    <text x="0" y="106" fill="#B9C2CE" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="28" font-weight="400">One-man agentic software factory.</text>
+    <text x="0" y="146" fill="#9AA5B4" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif" font-size="23" font-weight="400">Zero cloud bloat. Zero trackers.</text>
+    <text x="0" y="294" fill="#C99D54" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" letter-spacing="1.4">APPLE · HEALTH · LOCAL AI · SMART HOME · TOOLS</text>
+    <text x="0" y="330" fill="#636E7B" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15" letter-spacing="1.2">https://bulkhead.studio</text>
+  </g>
+  <g transform="translate(804 139) scale(0.344)">
+    <circle cx="512" cy="512" r="450" fill="none" stroke="#ECEFF4" stroke-opacity="0.12" stroke-width="4"/>
+    <circle cx="512" cy="512" r="392" fill="none" stroke="#3F9972" stroke-opacity="0.32" stroke-width="3" stroke-dasharray="10 18"/>
+    <path d="M 320 248 H 704 L 776 320 V 704 L 704 776 H 320 L 248 704 V 320 Z" fill="url(#ogMetal)" mask="url(#ogSealCut)"/>
+    <circle cx="512" cy="512" r="46" fill="#ECEFF4"/>
+  </g>
+</svg>

@@ -1,0 +1,80 @@
+---
+/**
+ * Unlisted App Store Connect Privacy Manifests (noindex, 0 B JS):
+ *   /tare/privacy
+ *   /knurl/privacy
+ *   /gram/privacy
+ *   /messanen/privacy
+ */
+import UtilityLayout from '../../layouts/UtilityLayout.astro';
+import { STUDIO, UNLISTED_APP_PRIVACY, type UnlistedAppPrivacy } from '../../data/vessels';
+
+export function getStaticPaths() {
+  return UNLISTED_APP_PRIVACY.map((app) => ({
+    params: { app: app.slug },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: UnlistedAppPrivacy;
+}
+
+const { app } = Astro.props;
+const canonicalPath = `/${app.slug}/privacy`;
+---
+
+<UtilityLayout
+  title={`${app.name} Privacy Policy — Bulkhead Studio`}
+  description={`App Store privacy manifest for ${app.name} by Bulkhead Studio: ${app.appStoreLabel}. ${app.networkPosture}.`}
+  kicker={`${app.code} · ${app.appStoreLabel}`}
+  heading={`${app.name} Privacy Policy`}
+  lead={`${app.role}. ${app.networkBoundary}`}
+  canonicalPath={canonicalPath}
+  parentCrumb={{ label: 'privacy', href: '/privacy' }}
+  noindex={true}
+>
+  <div class="manifest-grid">
+    <div class="manifest-row">
+      <div class="manifest-key">App Store Label</div>
+      <div class="manifest-val">
+        <strong>{app.appStoreLabel}</strong> — {app.networkPosture}
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Platform</div>
+      <div class="manifest-val">{app.platform}</div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">On-Device Access</div>
+      <div class="manifest-val">
+        <ul>
+          {app.dataAccess.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Network Boundary</div>
+      <div class="manifest-val">{app.networkBoundary}</div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Storage &amp; Retention</div>
+      <div class="manifest-val">{app.storageModel}</div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Third-Party SDKs</div>
+      <div class="manifest-val">{app.thirdPartySdks}</div>
+    </div>
+  </div>
+
+  <p class="utility-note">
+    Questions about {app.name}? Visit <a href="/support">/support</a>, email{' '}
+    <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>, or review the{' '}
+    <a href="/privacy">studio-wide privacy policy</a>.
+  </p>
+</UtilityLayout>

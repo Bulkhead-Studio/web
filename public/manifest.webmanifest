@@ -1,0 +1,16 @@
+{
+  "name": "Bulkhead Studio",
+  "short_name": "Bulkhead",
+  "description": "One-man agentic software factory building local-first software across Apple platforms, health, local AI, smart home hardware, and tools.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#090C10",
+  "theme_color": "#090C10",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

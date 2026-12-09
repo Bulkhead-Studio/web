@@ -1,0 +1,66 @@
+---
+/**
+ * Studio-wide Privacy Policy (/privacy) — zero JS, zero project catalog clutter.
+ */
+import UtilityLayout from '../layouts/UtilityLayout.astro';
+import { STUDIO } from '../data/vessels';
+---
+
+<UtilityLayout
+  title="Privacy Policy — Bulkhead Studio"
+  description="Bulkhead Studio collects zero personal data, runs zero tracking scripts, and operates zero studio backend servers."
+  kicker="Data Not Collected"
+  heading="Privacy Policy"
+  lead="Bulkhead Studio builds local-first software that collects zero personal data, ships zero third-party analytics or ad SDKs, and operates zero studio backend servers."
+  canonicalPath="/privacy"
+>
+  <div class="manifest-grid">
+    <div class="manifest-row">
+      <div class="manifest-key">App Store Label</div>
+      <div class="manifest-val">
+        <strong>Data Not Collected</strong> across Bulkhead Studio apps.
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Website (bulkhead.studio)</div>
+      <div class="manifest-val">
+        Static HTML/CSS served with strict Content-Security-Policy (<code>connect-src 'none'</code>). Zero cookies, zero analytics beacons, zero third-party fonts, and zero cross-site scripts.
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">On-Device Execution</div>
+      <div class="manifest-val">
+        HealthKit, Bluetooth hardware, message filtering, on-device AI inference, and local-LAN controls execute strictly on your own devices under native OS sandboxing. Bulkhead Studio never receives, reads, sells, or shares your data.
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">User-Controlled Sync</div>
+      <div class="manifest-val">
+        Where an app supports optional sync (such as private Apple iCloud containers or user-configured Keychain webhooks), traffic flows exclusively to destinations you own and explicitly configure.
+      </div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Open Inspection</div>
+      <div class="manifest-val">
+        Public repositories are inspectable at{' '}
+        <a href={STUDIO.orgUrl} rel="noopener noreferrer" target="_blank">
+          github.com/Bulkhead-Studio ↗
+        </a>
+        .
+      </div>
+    </div>
+  </div>
+
+  <p class="utility-note">
+    Questions or security disclosures? Visit <a href="/support">/support</a>, email{' '}
+    <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>, or open an advisory on{' '}
+    <a href={STUDIO.securityUrl} rel="noopener noreferrer" target="_blank">
+      GitHub Security Advisories ↗
+    </a>
+    .
+  </p>
+</UtilityLayout>

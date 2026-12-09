@@ -1,0 +1,23 @@
+{
+  "name": "bulkhead-studio-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "bulkhead.studio — minimalist showcase site for Bulkhead Studio",
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "deploy": "npm run build && wrangler deploy",
+    "cf:login": "wrangler login",
+    "check": "./scripts/check-invariants.py && ./scripts/check-invariants.py --self-test"
+  },
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "astro": "5.18.2"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}

@@ -1,0 +1,65 @@
+---
+/**
+ * Minimal, zero-JS layout for App Store Connect privacy & support utility routes.
+ */
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  kicker: string;
+  heading: string;
+  lead: string;
+  canonicalPath: string;
+  parentCrumb?: { label: string; href: string };
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  kicker,
+  heading,
+  lead,
+  canonicalPath,
+  parentCrumb,
+  noindex = false,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  currentPath={canonicalPath}
+  noindex={noindex}
+>
+  <main id="main" class="utility-main">
+    <div class="utility-shell">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">bulkhead.studio</a>
+        <span aria-hidden="true">/</span>
+        {
+          parentCrumb && (
+            <>
+              <a href={parentCrumb.href}>{parentCrumb.label}</a>
+              <span aria-hidden="true">/</span>
+            </>
+          )
+        }
+        <span>{kicker.toLowerCase()}</span>
+      </nav>
+
+      <header class="utility-header">
+        <span class="posture-pill">
+          <span class="led" aria-hidden="true"></span>
+          {kicker}
+        </span>
+        <h1 class="utility-title">{heading}</h1>
+        <p class="utility-lead">{lead}</p>
+      </header>
+
+      <slot />
+    </div>
+  </main>
+</BaseLayout>

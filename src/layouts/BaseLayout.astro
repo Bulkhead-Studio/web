@@ -1,0 +1,114 @@
+---
+/**
+ * Shared BaseLayout for bulkhead.studio.
+ *
+ * INVARIANT: Self-hosted WOFF2-only fonts (3 files total, preloaded display face),
+ * native system sans body (0 KB), zero third-party scripts, pixels, or cookies.
+ */
+import archivoWoff2 from '@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2?url';
+import '../styles/bulkhead.css';
+
+import SealMark from '../components/SealMark.astro';
+import { STUDIO } from '../data/vessels';
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  currentPath?: string;
+  noindex?: boolean;
+  showTelemetry?: boolean;
+}
+
+const {
+  title,
+  description,
+  canonicalPath = '/',
+  currentPath = '/',
+  noindex = false,
+  showTelemetry = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, STUDIO.domain).toString();
+const ogImageUrl = new URL('/og-card.svg', STUDIO.domain).toString();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#080B0F" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="preload" href={archivoWoff2} as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={STUDIO.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+  </head>
+  <body class="page-frame">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="rail-inner">
+        <a class="brand-lockup" href="/" aria-label="Bulkhead Studio home">
+          <SealMark uid="header" size={24} />
+          <span>Bulkhead Studio</span>
+          <span class="brand-sub">// 01-MAN FACTORY</span>
+        </a>
+
+        {
+          showTelemetry && (
+            <div class="header-telemetry mono" aria-live="polite">
+              <span class="led led--sm" data-telemetry-led aria-hidden="true" />
+              <span data-telemetry-readout>SEAL ENGAGED · 000° · 0 B TELEMETRY</span>
+            </div>
+          )
+        }
+
+        <nav class="site-nav" aria-label="Primary">
+          <a href="/privacy" aria-current={currentPath.includes('privacy') ? 'page' : undefined}>Privacy</a>
+          <a class="nav-desktop" href="/support" aria-current={currentPath === '/support' ? 'page' : undefined}>Support</a>
+          <a class="nav-github" href={STUDIO.orgUrl} rel="noopener noreferrer" target="_blank">
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="page-body">
+      <slot />
+    </div>
+
+    <footer class="site-footer">
+      <div class="rail-inner">
+        <div class="footer-brand">
+          <SealMark uid="footer" size={18} />
+          <span class="mono">BULKHEAD STUDIO</span>
+          <span class="footer-sep" aria-hidden="true">·</span>
+          <span class="mono footer-posture">0 B TRACKERS · 0 COOKIES · LOCAL-FIRST</span>
+        </div>
+
+        <nav class="footer-links" aria-label="Utility links">
+          <a href="/privacy">Privacy</a>
+          <a href="/support">Support</a>
+          <a href={STUDIO.orgUrl} rel="noopener noreferrer" target="_blank">GitHub ↗</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

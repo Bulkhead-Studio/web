@@ -1,40 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="banner-title banner-desc">
-  <title id="banner-title">bulkhead-web</title>
-  <desc id="banner-desc">bulkhead-web — minimalist project hero banner (1280x320 unified layout; customize theme palette and motif to fit project taste).</desc>
+  <title id="banner-title">Bulkhead Studio / web</title>
+  <desc id="banner-desc">Bulkhead Studio web — bulkhead.studio · Studio showcase &amp; zero-telemetry App Store privacy routes.</desc>
   <defs>
-    <radialGradient id="surface" cx="28%" cy="32%" r="88%">
-      <stop offset="0%" stop-color="#171b24"/>
-      <stop offset="55%" stop-color="#0e1017"/>
-      <stop offset="100%" stop-color="#08090d"/>
-    </radialGradient>
-    <radialGradient id="aura" cx="80%" cy="50%" r="34%">
-      <stop offset="0%" stop-color="#6ec49c" stop-opacity="0.20"/>
-      <stop offset="58%" stop-color="#6ec49c" stop-opacity="0.04"/>
-      <stop offset="100%" stop-color="#6ec49c" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="core-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#6ec49c" stop-opacity="0.72"/>
-      <stop offset="100%" stop-color="#f2ede4" stop-opacity="0.22"/>
+    <linearGradient id="surface" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#11151B"/>
+      <stop offset="100%" stop-color="#090C10"/>
     </linearGradient>
-    <linearGradient id="core-fill" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#161c26"/>
-      <stop offset="100%" stop-color="#0d1118"/>
+    <radialGradient id="aura" gradientUnits="userSpaceOnUse" cx="1040" cy="160" r="250">
+      <stop offset="0%" stop-color="#5AC89B" stop-opacity="0.16"/>
+      <stop offset="48%" stop-color="#3F9972" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#3F9972" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ECEFF4"/>
+      <stop offset="100%" stop-color="#B9C2CE"/>
+    </linearGradient>
+    <linearGradient id="ring-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5AC89B" stop-opacity="0.30"/>
+      <stop offset="52%" stop-color="#ECEFF4" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#3F9972" stop-opacity="0.18"/>
     </linearGradient>
   </defs>
 
-  <rect x="0.5" y="0.5" width="1279" height="319" rx="18" fill="url(#surface)" stroke="#252a35" stroke-width="1"/>
+  <!-- Deep obsidian surface + restrained emerald aura -->
+  <rect x="0.5" y="0.5" width="1279" height="319" rx="18" fill="url(#surface)" stroke="#252A35" stroke-width="1"/>
   <rect x="1" y="1" width="1278" height="318" rx="17.5" fill="url(#aura)"/>
 
-  <!-- Left: pure wordmark + short whisper tagline (keep text minimal) -->
-  <g transform="translate(96 0)">
-    <text x="-3" y="170" fill="#f2ede4" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="84" font-weight="700" letter-spacing="-3.0">bulkhead-web</text>
-    <text x="1" y="218" fill="#8b877f" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="22" font-weight="400">Concise project tagline.</text>
+  <!-- Left: clean SF Pro Display / Inter wordmark & subtitle -->
+  <g transform="translate(88 0)">
+    <text x="0" y="155" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8"><tspan fill="#ECEFF4">Bulkhead Studio</tspan><tspan fill="#3F9972" font-weight="400" dx="14">/</tspan><tspan fill="#5AC89B" font-weight="600" letter-spacing="-1.2" dx="14">web</tspan></text>
+    <text x="2" y="205" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="20" font-weight="400" letter-spacing="-0.1"><tspan fill="#DCE2EB" font-weight="500">bulkhead.studio</tspan><tspan fill="#3F9972"> · </tspan><tspan fill="#8E99A8">Studio showcase &amp; zero-telemetry App Store privacy routes</tspan></text>
   </g>
 
-  <!-- Right: minimal geometric mark (customize motif & palette per project) -->
-  <g transform="translate(1030 160)">
-    <circle cx="0" cy="0" r="80" fill="none" stroke="#f2ede4" stroke-opacity="0.11" stroke-width="1.2"/>
-    <rect x="-40" y="-40" width="80" height="80" rx="20" fill="url(#core-fill)" stroke="url(#core-rim)" stroke-width="1.5"/>
-    <text x="0" y="12" text-anchor="middle" fill="#f2ede4" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif" font-size="32" font-weight="700" letter-spacing="1">BW</text>
+  <!-- Right: canonical Watertight Seal mark from assets/bulkhead-icon.svg (~148px) -->
+  <g transform="translate(1040 160)">
+    <circle cx="0" cy="0" r="108" fill="none" stroke="url(#ring-rim)" stroke-width="1"/>
+    <g transform="scale(0.28)">
+      <!-- Chamfered twin watertight compartments with circular center aperture -->
+      <path d="M -192 -264 H -24 V -92.9516 A 96 96 0 0 0 -24 92.9516 V 264 H -192 L -264 192 V -192 Z M 24 -264 H 192 L 264 -192 V 192 L 192 264 H 24 V 92.9516 A 96 96 0 0 0 24 -92.9516 Z" fill="url(#metal)"/>
+      <!-- Solid locking core inside the negative-space seal -->
+      <circle cx="0" cy="0" r="46" fill="#ECEFF4"/>
+    </g>
   </g>
 </svg>

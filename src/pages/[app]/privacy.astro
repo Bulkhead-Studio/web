@@ -1,10 +1,11 @@
 ---
 /**
  * Unlisted App Store Connect Privacy Manifests (noindex, 0 B JS):
- *   /tare/privacy
- *   /knurl/privacy
- *   /gram/privacy
+ *   /ballast/privacy
  *   /messanen/privacy
+ *
+ * Retired app privacy URLs (/tare/privacy, /knurl/privacy, /gram/privacy) permanently
+ * 301-redirect to /ballast/privacy via public/_redirects.
  */
 import UtilityLayout from '../../layouts/UtilityLayout.astro';
 import { STUDIO, UNLISTED_APP_PRIVACY, type UnlistedAppPrivacy } from '../../data/vessels';
@@ -29,7 +30,7 @@ const canonicalPath = `/${app.slug}/privacy`;
   description={`App Store privacy manifest for ${app.name} by Bulkhead Studio: ${app.appStoreLabel}. ${app.networkPosture}.`}
   kicker={`${app.code} · ${app.appStoreLabel}`}
   heading={`${app.name} Privacy Policy`}
-  lead={`${app.role}. ${app.networkBoundary}`}
+  lead={app.summary}
   canonicalPath={canonicalPath}
   parentCrumb={{ label: 'privacy', href: '/privacy' }}
   noindex={true}
@@ -69,6 +70,15 @@ const canonicalPath = `/${app.slug}/privacy`;
     <div class="manifest-row">
       <div class="manifest-key">Third-Party SDKs</div>
       <div class="manifest-val">{app.thirdPartySdks}</div>
+    </div>
+
+    <div class="manifest-row">
+      <div class="manifest-key">Source Code</div>
+      <div class="manifest-val">
+        <a href={app.repoUrl} rel="noopener noreferrer" target="_blank">
+          {app.repoLabel} ↗
+        </a>
+      </div>
     </div>
   </div>
 

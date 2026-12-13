@@ -95,9 +95,7 @@ REQUIRED_DIST_ROUTES = (
     "404.html",
     "privacy/index.html",
     "support/index.html",
-    "tare/privacy/index.html",
-    "knurl/privacy/index.html",
-    "gram/privacy/index.html",
+    "ballast/privacy/index.html",
     "messanen/privacy/index.html",
 )
 
@@ -105,21 +103,32 @@ ZERO_JS_ROUTES = (
     "404.html",
     "privacy/index.html",
     "support/index.html",
-    "tare/privacy/index.html",
-    "knurl/privacy/index.html",
-    "gram/privacy/index.html",
+    "ballast/privacy/index.html",
     "messanen/privacy/index.html",
 )
 
 UNLISTED_PRIVACY_ROUTES = (
-    "tare/privacy/index.html",
-    "knurl/privacy/index.html",
-    "gram/privacy/index.html",
+    "ballast/privacy/index.html",
     "messanen/privacy/index.html",
 )
 
+STEALTH_PUBLIC_ROUTES = (
+    "index.html",
+    "privacy/index.html",
+    "support/index.html",
+)
+
+RETIRED_PRIVACY_REDIRECTS = (
+    ("/tare/privacy", "/ballast/privacy", "301"),
+    ("/tare/privacy/", "/ballast/privacy", "301"),
+    ("/knurl/privacy", "/ballast/privacy", "301"),
+    ("/knurl/privacy/", "/ballast/privacy", "301"),
+    ("/gram/privacy", "/ballast/privacy", "301"),
+    ("/gram/privacy/", "/ballast/privacy", "301"),
+)
+
 FORBIDDEN_HOME_PROJECT_RE = re.compile(
-    r"\b(?:tare|knurl|gram|messanen|telegraph|quack)\b",
+    r"\b(?:ballast|tare|knurl|gram|messanen|telegraph|quack)\b",
     re.IGNORECASE,
 )
 
@@ -130,11 +139,26 @@ FORBIDDEN_THIRD_PARTY_RE = re.compile(
 )
 
 
+def parse_redirects_rules(redirects_path: Path) -> set[tuple[str, str, str]]:
+    rules: set[tuple[str, str, str]] = set()
+    for raw in redirects_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split()
+        if len(parts) >= 3:
+            rules.add((parts[0], parts[1], parts[2]))
+    return rules
+
+
 def check_cloudflare_csp(root: Path) -> tuple[str, str]:
     headers_path = root / "public" / "_headers"
+    redirects_path = root / "public" / "_redirects"
     wrangler_path = root / "wrangler.json"
     if not headers_path.is_file():
         return "fail", "missing public/_headers -> add Cloudflare strict CSP & security headers"
+    if not redirects_path.is_file():
+        return "fail", "missing public/_redirects -> add 301 edge redirects for retired privacy routes"
     if not wrangler_path.is_file():
         return "fail", "missing wrangler.json -> configure Cloudflare Workers Static Assets"
     try:
@@ -158,7 +182,11 @@ def check_cloudflare_csp(root: Path) -> tuple[str, str]:
     for forbidden in ("'unsafe-inline'", "'unsafe-eval'"):
         if forbidden in csp:
             return "fail", f"CSP must not allow {forbidden} -> keep external CSS/JS only"
-    return "pass", "Cloudflare wrangler.json + public/_headers strict CSP verified (connect-src 'none', zero unsafe-inline)"
+    rules = parse_redirects_rules(redirects_path)
+    missing_redirects = [f"{src} -> {dst} ({code})" for src, dst, code in RETIRED_PRIVACY_REDIRECTS if (src, dst, code) not in rules]
+    if missing_redirects:
+        return "fail", f"public/_redirects missing retired privacy redirect(s): {', '.join(missing_redirects)}"
+    return "pass", "Cloudflare wrangler.json + public/_headers strict CSP + public/_redirects 301s verified"
 
 
 def check_dist_invariants(root: Path) -> tuple[str, str]:
@@ -171,6 +199,23 @@ def check_dist_invariants(root: Path) -> tuple[str, str]:
     for rel in REQUIRED_DIST_ROUTES:
         if not (dist / rel).is_file():
             errors.append(f"missing built route dist/{rel}")
+    dist_redirects = dist / "_redirects"
+    if not dist_redirects.is_file():
+        errors.append("missing built dist/_redirects -> ensure public/_redirects is copied into dist/")
+    else:
+        rules = parse_redirects_rules(dist_redirects)
+        for src, dst, code in RETIRED_PRIVACY_REDIRECTS:
+            if (src, dst, code) not in rules:
+                errors.append(f"dist/_redirects missing {src} -> {dst} ({code})")
+            stale_rel = src.strip("/")
+            stale_html = dist / stale_rel / "index.html"
+            if stale_html.exists():
+                errors.append(f"stale retired route dist/{stale_rel}/index.html exists -> rely on 301 redirect only")
+    sitemap_path = dist / "sitemap.xml"
+    if sitemap_path.is_file():
+        sitemap_txt = sitemap_path.read_text(encoding="utf-8", errors="replace")
+        if FORBIDDEN_HOME_PROJECT_RE.search(sitemap_txt):
+            errors.append("dist/sitemap.xml must exclude unlisted and retired per-app privacy routes")
     inline_script_re = re.compile(r"<script(?![^>]*\bsrc=)[^>]*>", re.IGNORECASE)
     any_script_re = re.compile(r"<script\b", re.IGNORECASE)
     inline_style_re = re.compile(r"<style\b", re.IGNORECASE)
@@ -186,8 +231,8 @@ def check_dist_invariants(root: Path) -> tuple[str, str]:
             errors.append(f"dist/{rel}: utility route must ship 0 B JS")
         if rel in UNLISTED_PRIVACY_ROUTES and 'name="robots" content="noindex, nofollow"' not in txt:
             errors.append(f"dist/{rel}: unlisted App Store privacy route missing noindex meta tag")
-        if rel == "index.html" and FORBIDDEN_HOME_PROJECT_RE.search(txt):
-            errors.append("dist/index.html: stealth monolith homepage must not expose individual project names")
+        if rel in STEALTH_PUBLIC_ROUTES and FORBIDDEN_HOME_PROJECT_RE.search(txt):
+            errors.append(f"dist/{rel}: public studio route must not expose individual project names")
         if FORBIDDEN_THIRD_PARTY_RE.search(txt):
             errors.append(f"dist/{rel}: forbidden third-party tracker/CDN origin detected")
     for asset in sorted(dist.rglob("*")):
@@ -197,7 +242,7 @@ def check_dist_invariants(root: Path) -> tuple[str, str]:
                 errors.append(f"dist/{asset.relative_to(dist).as_posix()}: forbidden third-party origin detected")
     if errors:
         return "fail", "; ".join(errors[:5])
-    return "pass", f"dist/ verified ({len(html_files)} pages, 0 inline scripts/styles, 0 trackers)"
+    return "pass", f"dist/ verified ({len(html_files)} pages, 0 inline scripts/styles, 0 trackers, {len(RETIRED_PRIVACY_REDIRECTS)} edge redirects)"
 
 
 def check_makefile_fail_closed(root: Path) -> tuple[str, str]:
@@ -223,7 +268,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             r = run_cmd(["bash", str(gate), "--self-test"])
             if r.returncode != 0:
                 errors.append(f"{name} --self-test failed: {(r.stderr or r.stdout).strip()}")
-    # 2. Verify syntax, Makefile, CSP & dist negative controls catch synthetic defects
+    # 2. Verify syntax, Makefile, CSP, redirects & dist negative controls catch synthetic defects
     with tempfile.TemporaryDirectory() as td:
         p = Path(td)
         (p / "bad.py").write_text("def broken(:\n    pass\n", encoding="utf-8")
@@ -237,15 +282,32 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         (p / "wrangler.json").write_text(json.dumps({"assets": {"directory": "./dist"}}), encoding="utf-8")
         (p / "public").mkdir()
         (p / "public" / "_headers").write_text("/*\n  Content-Security-Policy: default-src 'self' 'unsafe-inline'\n", encoding="utf-8")
+        (p / "public" / "_redirects").write_text("/tare/privacy /ballast/privacy 301\n", encoding="utf-8")
         st_csp, _ = check_cloudflare_csp(p)
         if st_csp != "fail":
             errors.append("check_cloudflare_csp missed unsafe-inline/missing connect-src")
+        (p / "public" / "_headers").write_text(
+            "/*\n  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; frame-ancestors 'none'\n",
+            encoding="utf-8",
+        )
+        st_redir, _ = check_cloudflare_csp(p)
+        if st_redir != "fail":
+            errors.append("check_cloudflare_csp missed incomplete retired privacy redirects")
+        valid_redirects = "\n".join(f"{src} {dst} {code}" for src, dst, code in RETIRED_PRIVACY_REDIRECTS) + "\n"
+        (p / "public" / "_redirects").write_text(valid_redirects, encoding="utf-8")
+        st_cf_ok, _ = check_cloudflare_csp(p)
+        if st_cf_ok != "pass":
+            errors.append("check_cloudflare_csp rejected valid CSP + redirects fixture")
         d = p / "dist"
         for rel in REQUIRED_DIST_ROUTES:
             target = d / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             meta = '<meta name="robots" content="noindex, nofollow">' if rel in UNLISTED_PRIVACY_ROUTES else ""
             target.write_text(f"<!doctype html><html><head>{meta}</head><body>ok</body></html>", encoding="utf-8")
+        (d / "_redirects").write_text(valid_redirects, encoding="utf-8")
+        st_dist_ok, _ = check_dist_invariants(p)
+        if st_dist_ok != "pass":
+            errors.append("check_dist_invariants rejected valid dist fixture")
         (d / "index.html").write_text("<!doctype html><script>alert(1)</script>", encoding="utf-8")
         st_dist, _ = check_dist_invariants(p)
         if st_dist != "fail":
@@ -254,13 +316,20 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         st_track, _ = check_dist_invariants(p)
         if st_track != "fail":
             errors.append("check_dist_invariants missed third-party font/tracker origin")
-        (d / "index.html").write_text("<!doctype html><p>Tare app</p>", encoding="utf-8")
+        (d / "index.html").write_text("<!doctype html><p>Ballast app</p>", encoding="utf-8")
         st_stealth, _ = check_dist_invariants(p)
         if st_stealth != "fail":
             errors.append("check_dist_invariants missed project name leak on stealth homepage")
+        (d / "index.html").write_text("<!doctype html><body>ok</body>", encoding="utf-8")
+        stale = d / "tare" / "privacy" / "index.html"
+        stale.parent.mkdir(parents=True, exist_ok=True)
+        stale.write_text("<!doctype html><body>stale</body>", encoding="utf-8")
+        st_stale, _ = check_dist_invariants(p)
+        if st_stale != "fail":
+            errors.append("check_dist_invariants missed stale retired privacy HTML route")
     if errors:
         return "fail", "; ".join(errors)
-    return "pass", "self-tests ok (docs, private, syntax, makefile, csp, dist negative controls)"
+    return "pass", "self-tests ok (docs, private, syntax, makefile, csp, redirects, dist negative controls)"
 
 
 def main() -> int:

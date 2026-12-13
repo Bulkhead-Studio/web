@@ -1,7 +1,7 @@
 {
   "name": "Bulkhead Studio",
   "short_name": "Bulkhead",
-  "description": "One-man agentic software factory building local-first software across Apple platforms, health, local AI, smart home hardware, and tools.",
+  "description": "One-man agentic software factory building custom GPU inference engines, 3D GPU simulation, policy-governed agent harnesses and MCP workspaces, pure-Rust hardware appliances, and native Apple instruments.",
   "start_url": "/",
   "display": "browser",
   "background_color": "#090C10",

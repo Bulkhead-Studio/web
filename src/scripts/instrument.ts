@@ -3,7 +3,7 @@
  *
  * Owns:
  *   1. Draggable vertical bulkhead seam (--split: 38%..64%) coupled to rotary Seal core.
- *   2. Click/keyboard detent cycling (50% balanced, 60% Local bias, 42% Factory bias).
+ *   2. Click/keyboard detent cycling (50% balanced, 60% Silicon bias, 42% Domains bias).
  *   3. Domain rail azimuth lock (000° / 072° / 144° / 216° / 288°) synced with header telemetry.
  *   4. Subtle brushed-titanium specular pointer lighting (rAF-coalesced, desktop hover only).
  *
@@ -73,8 +73,8 @@ function initBulkhead(): void {
       (state === 'sealed'
         ? `SEAL ENGAGED · ${label} · 0 B TELEMETRY`
         : state === 'local'
-          ? `LOCAL BIAS · ${Math.round(currentSplit)}% · ON-DEVICE`
-          : `FACTORY BIAS · ${100 - Math.round(currentSplit)}% · AGENTIC`);
+          ? `SILICON BIAS · ${Math.round(currentSplit)}% · LOCAL-FIRST`
+          : `DOMAINS BIAS · ${100 - Math.round(currentSplit)}% · FULL STACK`);
 
     handle.setAttribute('aria-valuetext', `${Math.round(currentSplit)}% — ${status}`);
     applyDial(deg, status, state === 'factory' ? 'brass' : 'emerald');

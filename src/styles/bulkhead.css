@@ -39,9 +39,9 @@
   --bg-plate: #131924;
 
   --ink-primary: #eceff4;
-  --ink-secondary: #bcc5d2;
-  --ink-muted: #8490a0;
-  --ink-datum: #5b6676;
+  --ink-secondary: #c2cbd8;
+  --ink-muted: #929fb0;
+  --ink-datum: #748296;
 
   --line-subtle: rgba(236, 239, 244, 0.085);
   --line-strong: rgba(236, 239, 244, 0.18);
@@ -450,10 +450,11 @@ a {
 
 .monolith-manifesto {
   margin: 1.55rem 0 0;
-  max-width: 44ch;
+  max-width: 48ch;
   font-size: 0.99rem;
   line-height: 1.62;
   color: var(--ink-muted);
+  text-wrap: pretty;
 }
 
 .monolith-actions {
@@ -793,6 +794,7 @@ a {
   font-size: 0.85rem;
   line-height: 1.48;
   color: var(--ink-muted);
+  text-wrap: pretty;
 }
 
 .compartment-foot {
@@ -1029,8 +1031,12 @@ a {
     padding: 1.5rem 1.25rem 2.25rem;
   }
 
+  .compartment--a {
+    padding-bottom: 3.1rem;
+  }
+
   .compartment--b {
-    padding-top: 2.5rem;
+    padding-top: 3rem;
   }
 
   .seam-track {

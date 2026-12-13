@@ -1,0 +1,7 @@
+# Retired app privacy URLs consolidated into Ballast (Bulkhead-Studio/ballast)
+/tare/privacy /ballast/privacy 301
+/tare/privacy/ /ballast/privacy 301
+/knurl/privacy /ballast/privacy 301
+/knurl/privacy/ /ballast/privacy 301
+/gram/privacy /ballast/privacy 301
+/gram/privacy/ /ballast/privacy 301

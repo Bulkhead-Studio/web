@@ -11,7 +11,7 @@
 
 ---
 
-**`bulkhead.studio`** (`Bulkhead-Studio/web`) — Blazing-fast, zero-tracker showcase site for **Bulkhead Studio**: a one-man agentic software factory spanning custom C++20/CUDA GPU inference engines, 3D GPU physics simulation, policy-governed agent harnesses & self-hosted MCP workspaces (Rust/Go/Swift), pure-Rust hardware/voice appliances, and native Apple instruments ([`Ballast`](https://github.com/Bulkhead-Studio/ballast), [`Messanen`](https://github.com/Bulkhead-Studio/messanen)), plus unlisted App Store privacy routes. **Zero docs trees, zero trackers, zero bloat.**
+**`bulkhead.studio`** (`Bulkhead-Studio/web`) — Blazing-fast, zero-tracker showcase site for **Bulkhead Studio**: a one-man agentic software factory spanning custom C++20/CUDA GPU inference engines, 3D GPU physics simulation, policy-governed agent harnesses & self-hosted MCP workspaces (Rust/Go/Swift), pure-Rust hardware/voice appliances, and native Apple instruments ([`Ballast`](https://github.com/Bulkhead-Studio/ballast)), plus unlisted App Store privacy routes. **Zero docs trees, zero trackers, zero bloat.**
 
 ## Start here
 

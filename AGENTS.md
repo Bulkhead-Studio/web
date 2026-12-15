@@ -11,7 +11,7 @@ Landing & showcase site for **Bulkhead Studio** (`https://bulkhead.studio`, GitH
 
 ## Non-Negotiable Site Invariants
 
-- **No docs site / zero `docs/` directory:** Showcase full-spectrum systems craft (GPU/AI inference, agent harnesses & MCP, 3D GPU simulation, Rust hardware appliances, native Apple instruments) and tiny privacy/support routes (`/privacy`, `/support`, `/ballast/privacy`, `/messanen/privacy`, with `301` edge redirects in `public/_redirects` for retired `/tare`, `/knurl`, `/gram` privacy URLs) — never a documentation portal.
+- **No docs site / zero `docs/` directory:** Showcase full-spectrum systems craft (GPU/AI inference, agent harnesses & MCP, 3D GPU simulation, Rust hardware appliances, native Apple instruments) and tiny privacy/support routes (`/privacy`, `/support`, `/ballast/privacy`, with `301` edge redirects in `public/_redirects` for retired `/tare`, `/knurl`, `/gram` privacy URLs) — never a documentation portal.
 - **Blazing fast & zero trackers:** Zero third-party analytics, pixels, cookie banners, or heavy JS bundles; static/edge-first for instant loads on Cloudflare Workers Static Assets (`bulkhead.studio`) with strict CSP and Lighthouse ~100 targets.
 - **Naval Metal + Precision Minimalism:** Anchored on [`assets/bulkhead-icon.svg`](assets/bulkhead-icon.svg) (Watertight Seal); call the `juice` taste skill before designing pages/sections.
 - **Zero PII/secrets in Git:** Enforced by `scripts/check-private.sh` and `scripts/check-invariants.py`. Record stack/design choices and rejected options in [`DECISIONS.md`](DECISIONS.md).

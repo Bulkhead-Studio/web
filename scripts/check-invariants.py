@@ -19,6 +19,8 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
@@ -96,7 +98,6 @@ REQUIRED_DIST_ROUTES = (
     "privacy/index.html",
     "support/index.html",
     "ballast/privacy/index.html",
-    "messanen/privacy/index.html",
 )
 
 ZERO_JS_ROUTES = (
@@ -104,12 +105,10 @@ ZERO_JS_ROUTES = (
     "privacy/index.html",
     "support/index.html",
     "ballast/privacy/index.html",
-    "messanen/privacy/index.html",
 )
 
 UNLISTED_PRIVACY_ROUTES = (
     "ballast/privacy/index.html",
-    "messanen/privacy/index.html",
 )
 
 STEALTH_PUBLIC_ROUTES = (
@@ -134,9 +133,15 @@ FORBIDDEN_HOME_PROJECT_RE = re.compile(
 
 FORBIDDEN_THIRD_PARTY_RE = re.compile(
     r"fonts\.googleapis\.com|fonts\.gstatic\.com|googletagmanager\.com|google-analytics\.com|"
-    r"plausible\.io|posthog\.com|segment\.com|hotjar\.com|clarity\.ms|connect\.facebook\.net",
+    r"plausible\.io|posthog\.com|segment\.com|hotjar\.com|clarity\.ms|connect\.facebook\.net|"
+    r"cloudflareinsights\.com",
     re.IGNORECASE,
 )
+
+BROWSER_CANARY_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+}
 
 
 def parse_redirects_rules(redirects_path: Path) -> set[tuple[str, str, str]]:
@@ -245,6 +250,67 @@ def check_dist_invariants(root: Path) -> tuple[str, str]:
     return "pass", f"dist/ verified ({len(html_files)} pages, 0 inline scripts/styles, 0 trackers, {len(RETIRED_PRIVACY_REDIRECTS)} edge redirects)"
 
 
+def check_live_edge(base_url: str) -> tuple[str, str]:
+    """Verify live deployed edge responses using a browser UA so Cloudflare edge injections are caught."""
+    class _NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req: Any, fp: Any, code: int, msg: str, headers: Any, newurl: str) -> None:
+            return None
+
+    opener = urllib.request.build_opener(_NoRedirect())
+    base = base_url.rstrip("/")
+
+    def fetch(path: str) -> tuple[int, dict[str, str], str]:
+        req = urllib.request.Request(f"{base}{path}", headers=BROWSER_CANARY_HEADERS)
+        try:
+            with opener.open(req, timeout=10) as resp:
+                return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read().decode("utf-8", errors="replace")
+        except urllib.error.HTTPError as exc:
+            return exc.code, {k.lower(): v for k, v in exc.headers.items()}, exc.read().decode("utf-8", errors="replace")
+
+    errors: list[str] = []
+    any_script_re = re.compile(r"<script\b", re.IGNORECASE)
+    live_routes = (
+        ("/", False, False, True),
+        ("/privacy", True, False, True),
+        ("/support", True, False, True),
+        ("/ballast/privacy", True, True, False),
+    )
+    for path, zero_js, unlisted, stealth in live_routes:
+        try:
+            code, hdrs, body = fetch(path)
+        except Exception as exc:
+            errors.append(f"{path}: request failed ({exc})")
+            continue
+        if code != 200:
+            errors.append(f"{path}: expected HTTP 200, got {code}")
+            continue
+        csp = hdrs.get("content-security-policy", "")
+        if "connect-src 'none'" not in csp or "'unsafe-inline'" in csp:
+            errors.append(f"{path}: weak or missing CSP header")
+        if FORBIDDEN_THIRD_PARTY_RE.search(body):
+            errors.append(f"{path}: third-party tracker/beacon detected in live HTML (disable Cloudflare Web Analytics auto-setup)")
+        if zero_js and any_script_re.search(body):
+            errors.append(f"{path}: live utility route must ship 0 <script> tags")
+        if unlisted and 'name="robots" content="noindex, nofollow"' not in body:
+            errors.append(f"{path}: missing noindex meta tag")
+        if stealth and FORBIDDEN_HOME_PROJECT_RE.search(body):
+            errors.append(f"{path}: stealth route exposed individual project name")
+
+    for src, dst, expected_code in RETIRED_PRIVACY_REDIRECTS:
+        try:
+            code, hdrs, _ = fetch(src)
+        except Exception as exc:
+            errors.append(f"{src}: redirect check failed ({exc})")
+            continue
+        loc = hdrs.get("location", "")
+        if str(code) != expected_code or not loc.endswith(dst):
+            errors.append(f"{src}: expected {expected_code} -> {dst}, got {code} -> {loc!r}")
+
+    if errors:
+        return "fail", "; ".join(errors[:5])
+    return "pass", f"live edge verified at {base} ({len(live_routes)} pages, 0 beacons, strict CSP, {len(RETIRED_PRIVACY_REDIRECTS)} redirects)"
+
+
 def check_makefile_fail_closed(root: Path) -> tuple[str, str]:
     mk = root / "Makefile"
     if not mk.is_file():
@@ -316,6 +382,10 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         st_track, _ = check_dist_invariants(p)
         if st_track != "fail":
             errors.append("check_dist_invariants missed third-party font/tracker origin")
+        (d / "index.html").write_text("<!doctype html><script src='https://static.cloudflareinsights.com/beacon.min.js'></script>", encoding="utf-8")
+        st_cf_rum, _ = check_dist_invariants(p)
+        if st_cf_rum != "fail":
+            errors.append("check_dist_invariants missed cloudflareinsights.com RUM beacon")
         (d / "index.html").write_text("<!doctype html><p>Ballast app</p>", encoding="utf-8")
         st_stealth, _ = check_dist_invariants(p)
         if st_stealth != "fail":
@@ -337,6 +407,7 @@ def main() -> int:
     ap.add_argument("--root", default="", help="Repository root")
     ap.add_argument("--json", action="store_true", help="Emit JSON scorecard")
     ap.add_argument("--self-test", action="store_true", help="Run negative-control self-tests")
+    ap.add_argument("--live", nargs="?", const="https://bulkhead.studio", default="", help="Run live browser-UA edge canary against deployed URL (default: https://bulkhead.studio)")
     ap.add_argument("--scope", action="append", default=[], help="Comma-separated/repeatable check IDs")
     args = ap.parse_args()
 
@@ -349,6 +420,9 @@ def main() -> int:
         ("dist-invariants", check_dist_invariants),
         ("makefile-fail-closed", check_makefile_fail_closed),
     ]
+    if args.live:
+        live_url = args.live
+        suite.append(("live-edge-canary", lambda _root, u=live_url: check_live_edge(u)))
     if args.self_test:
         suite.append(("self-test:controls", selftest_controls))
 

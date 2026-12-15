@@ -3,7 +3,7 @@
  *
  * INVARIANT: Homepage (`/`), `/privacy`, and `/support` intentionally expose zero individual
  * project details — only the studio thesis and five full-spectrum craft domains. Active per-app
- * privacy routes (`/ballast/privacy`, `/messanen/privacy`) remain live, static, and unlisted
+ * privacy route (`/ballast/privacy`) remains live, static, and unlisted
  * (`noindex`) solely for App Store Connect compliance; retired routes (`/tare/privacy`,
  * `/knurl/privacy`, `/gram/privacy`) 301-redirect to `/ballast/privacy` via `public/_redirects`.
  */
@@ -20,7 +20,7 @@ export interface DomainPlate {
 
 export interface UnlistedAppPrivacy {
   readonly code: string;
-  readonly slug: 'ballast' | 'messanen';
+  readonly slug: 'ballast';
   readonly name: string;
   readonly repoUrl: string;
   readonly repoLabel: string;
@@ -117,27 +117,5 @@ export const UNLISTED_APP_PRIVACY: readonly UnlistedAppPrivacy[] = [
       'Apple Health holds authorized measurements and workouts. Ballast keeps rebuildable Health mirrors and food-log widget state locally on device, stores Ballast-owned training configuration and logs in your personal Apple iCloud container under your Apple ID, and seals webhook and OAuth credentials in iOS Keychain.',
     thirdPartySdks:
       'None. Zero analytics, zero crash-reporting SDKs, zero ad frameworks, zero bundled AI credentials, and zero tracking pixels.',
-  },
-  {
-    code: 'BH-02',
-    slug: 'messanen',
-    name: 'Messanen',
-    repoUrl: 'https://github.com/Bulkhead-Studio/messanen',
-    repoLabel: 'github.com/Bulkhead-Studio/messanen',
-    platform: 'iOS 26+ · ILMessageFilterExtension · Control Center · On-Device Apple Intelligence',
-    role: 'Zero-network on-device SMS and RCS spam gate with on-device Apple Intelligence rule tuning',
-    summary:
-      'Zero-network on-device SMS and RCS spam gate with on-device Apple Intelligence rule tuning. Zero outbound network requests across the app and extensions; zero personal data collected.',
-    networkPosture: '100% zero network across app and extensions',
-    appStoreLabel: 'Data Not Collected',
-    dataAccess: [
-      'Unknown-sender SMS/RCS metadata passed by iOS to ILMessageFilterExtension strictly on-device to classify Allow or Spam locally (<2 ms).',
-      'Explicit user-triggered sender or pasted message input in the host app or Control Center to teach filter rules; Messanen never reads the clipboard silently.',
-    ],
-    networkBoundary:
-      'Messanen is a 100% zero-network application across the host app, MessanenCore, ILMessageFilterExtension, and Control Center extensions (no URLSession, Network, or AuthenticationServices code). Optional rule tuning runs exclusively on Apple on-device FoundationModels; message text and sender identifiers never leave your iPhone.',
-    storageModel:
-      'Compiled policy packs and classifier weights live strictly on-device inside the signed local App Group container, opened read-only by the message filter extension.',
-    thirdPartySdks: 'None. Zero cloud lookup APIs, zero analytics, zero telemetry, and zero message logging.',
   },
 ] as const;

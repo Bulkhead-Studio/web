@@ -1,66 +1,39 @@
 ---
-/**
- * Studio-wide Privacy Policy (/privacy) — zero JS, zero project catalog clutter.
- */
-import UtilityLayout from '../layouts/UtilityLayout.astro';
+/** Studio-wide privacy policy. Names no app and no technology. */
 import { STUDIO } from '../data/vessels';
+import FlagLayout from '../layouts/FlagLayout.astro';
 ---
 
-<UtilityLayout
-  title="Privacy Policy — Bulkhead Studio"
-  description="Bulkhead Studio collects zero personal data, runs zero tracking scripts, and operates zero studio backend servers."
-  kicker="Data Not Collected"
-  heading="Privacy Policy"
-  lead="Bulkhead Studio builds local-first software that collects zero personal data, ships zero third-party analytics or ad SDKs, and operates zero studio backend servers."
-  canonicalPath="/privacy"
+<FlagLayout
+  title="Privacy, Bulkhead Studio"
+  description="Bulkhead Studio collects no personal data: no third-party analytics, no ad code, and no servers behind its apps."
+  path="/privacy"
+  heading="Privacy"
+  flag="Q"
 >
-  <div class="manifest-grid">
-    <div class="manifest-row">
-      <div class="manifest-key">App Store Label</div>
-      <div class="manifest-val">
-        <strong>Data Not Collected</strong> across Bulkhead Studio apps.
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Website (bulkhead.studio)</div>
-      <div class="manifest-val">
-        Static HTML/CSS served with strict Content-Security-Policy (<code>connect-src 'none'</code>). Zero cookies, zero analytics beacons, zero third-party fonts, and zero cross-site scripts.
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Local-Silicon Execution</div>
-      <div class="manifest-val">
-        Local GPU and AI inference runtimes, policy-governed agent harnesses, self-hosted MCP workspaces, Rust hardware appliances, and native Apple apps (HealthKit, CoreBluetooth, message filtering) execute strictly on your own devices and local network. Bulkhead Studio never receives, reads, sells, or shares your data.
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">User-Controlled Connections</div>
-      <div class="manifest-val">
-        Where a tool or app supports optional connections (such as private Apple iCloud containers, Keychain-authenticated webhooks, local loopback MCP bridges, or opt-in AI providers), traffic starts off by default and flows exclusively to destinations you own and explicitly authorize.
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Open Inspection</div>
-      <div class="manifest-val">
-        Public repositories are inspectable at{' '}
-        <a href={STUDIO.orgUrl} rel="noopener noreferrer" target="_blank">
-          github.com/Bulkhead-Studio ↗
-        </a>
-        .
-      </div>
-    </div>
-  </div>
-
-  <p class="utility-note">
-    Questions or security disclosures? Visit <a href="/support">/support</a>, email{' '}
-    <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>, or open an advisory on{' '}
-    <a href={STUDIO.securityUrl} rel="noopener noreferrer" target="_blank">
-      GitHub Security Advisories ↗
-    </a>
-    .
+  <p class="lead">
+    Bulkhead Studio collects no personal data. Our apps contain no third-party analytics and no ad code, and we run no servers
+    behind them.
   </p>
-</UtilityLayout>
+  <dl>
+    <dt>Our apps</dt>
+    <dd>
+      Their App Store label is “Data Not Collected”. They run on your own devices and your own network. We never receive, read,
+      sell or share your data.
+    </dd>
+    <dt>Connections you choose</dt>
+    <dd>
+      Some apps can connect to something of yours, such as your own cloud storage or an AI provider you pick. Those connections
+      are off until you turn them on, and data goes only to destinations you own and explicitly authorize.
+    </dd>
+    <dt>This website</dt>
+    <dd>No cookies, no analytics, and nothing loaded from anyone else.</dd>
+    <dt>See for yourself</dt>
+    <dd>Our public code is at <a href={STUDIO.orgUrl} target="_blank" rel="noopener noreferrer">github.com/Bulkhead-Studio</a>.</dd>
+    <dt>Questions</dt>
+    <dd>
+      Write to <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>, or report a security problem privately through{' '}
+      <a href={STUDIO.securityUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
+    </dd>
+  </dl>
+</FlagLayout>

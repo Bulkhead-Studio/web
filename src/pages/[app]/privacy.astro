@@ -1,19 +1,10 @@
 ---
-/**
- * Unlisted App Store Connect Privacy Manifests (noindex, 0 B JS):
- *   /ballast/privacy
- *
- * Retired app privacy URLs (/tare/privacy, /knurl/privacy, /gram/privacy) permanently
- * 301-redirect to /ballast/privacy via public/_redirects.
- */
-import UtilityLayout from '../../layouts/UtilityLayout.astro';
+/** One app's App Store privacy policy: static, script-free and noindex. The words live in data/vessels.ts. */
 import { STUDIO, UNLISTED_APP_PRIVACY, type UnlistedAppPrivacy } from '../../data/vessels';
+import FlagLayout from '../../layouts/FlagLayout.astro';
 
 export function getStaticPaths() {
-  return UNLISTED_APP_PRIVACY.map((app) => ({
-    params: { app: app.slug },
-    props: { app },
-  }));
+  return UNLISTED_APP_PRIVACY.map((app) => ({ params: { app: app.slug }, props: { app } }));
 }
 
 interface Props {
@@ -21,69 +12,36 @@ interface Props {
 }
 
 const { app } = Astro.props;
-const canonicalPath = `/${app.slug}/privacy`;
 ---
 
-<UtilityLayout
-  title={`${app.name} Privacy Policy — Bulkhead Studio`}
-  description={`App Store privacy manifest for ${app.name} by Bulkhead Studio: ${app.appStoreLabel}. ${app.networkPosture}.`}
-  kicker={`${app.code} · ${app.appStoreLabel}`}
-  heading={`${app.name} Privacy Policy`}
-  lead={app.summary}
-  canonicalPath={canonicalPath}
-  parentCrumb={{ label: 'privacy', href: '/privacy' }}
-  noindex={true}
+<FlagLayout
+  title={`${app.name} Privacy Policy, Bulkhead Studio`}
+  description={`App Store privacy policy for ${app.name} by Bulkhead Studio: ${app.appStoreLabel}. ${app.networkPosture}.`}
+  path={`/${app.slug}/privacy`}
+  heading={`${app.name} privacy policy`}
+  flag="Q"
+  noindex
 >
-  <div class="manifest-grid">
-    <div class="manifest-row">
-      <div class="manifest-key">App Store Label</div>
-      <div class="manifest-val">
-        <strong>{app.appStoreLabel}</strong> — {app.networkPosture}
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Platform</div>
-      <div class="manifest-val">{app.platform}</div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">On-Device Access</div>
-      <div class="manifest-val">
-        <ul>
-          {app.dataAccess.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Network Boundary</div>
-      <div class="manifest-val">{app.networkBoundary}</div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Storage &amp; Retention</div>
-      <div class="manifest-val">{app.storageModel}</div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Third-Party SDKs</div>
-      <div class="manifest-val">{app.thirdPartySdks}</div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Source Code</div>
-      <div class="manifest-val">
-        <a href={app.repoUrl} rel="noopener noreferrer" target="_blank">
-          {app.repoLabel} ↗
-        </a>
-      </div>
-    </div>
-  </div>
-
-  <p class="utility-note">
-    Questions about {app.name}? Visit <a href="/support">/support</a>, email{' '}
-    <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>, or review the{' '}
-    <a href="/privacy">studio-wide privacy policy</a>.
-  </p>
-</UtilityLayout>
+  <p class="lead">{app.summary}</p>
+  <dl>
+    <dt>App Store label</dt>
+    <dd><strong>{app.appStoreLabel}</strong>. {app.networkPosture}.</dd>
+    <dt>Platform</dt>
+    <dd>{app.platform}</dd>
+    <dt>On-device access</dt>
+    <dd><ul>{app.dataAccess.map((item) => <li>{item}</li>)}</ul></dd>
+    <dt>Network boundary</dt>
+    <dd>{app.networkBoundary}</dd>
+    <dt>Storage and retention</dt>
+    <dd>{app.storageModel}</dd>
+    <dt>Third-party SDKs</dt>
+    <dd>{app.thirdPartySdks}</dd>
+    <dt>Source code</dt>
+    <dd><a href={app.repoUrl} target="_blank" rel="noopener noreferrer">{app.repoLabel}</a></dd>
+    <dt>Questions about {app.name}</dt>
+    <dd>
+      Write to <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>, visit <a href="/support">Support</a>, or read
+      the <a href="/privacy">studio-wide privacy policy</a>.
+    </dd>
+  </dl>
+</FlagLayout>

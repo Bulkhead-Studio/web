@@ -1,45 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="banner-title banner-desc">
-  <title id="banner-title">Bulkhead Studio / web</title>
-  <desc id="banner-desc">Bulkhead Studio web — bulkhead.studio · Full-spectrum systems studio &amp; zero-telemetry privacy routes.</desc>
-  <defs>
-    <linearGradient id="surface" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#11151B"/>
-      <stop offset="100%" stop-color="#090C10"/>
-    </linearGradient>
-    <radialGradient id="aura" gradientUnits="userSpaceOnUse" cx="1040" cy="160" r="250">
-      <stop offset="0%" stop-color="#5AC89B" stop-opacity="0.16"/>
-      <stop offset="48%" stop-color="#3F9972" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#3F9972" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#ECEFF4"/>
-      <stop offset="100%" stop-color="#B9C2CE"/>
-    </linearGradient>
-    <linearGradient id="ring-rim" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#5AC89B" stop-opacity="0.30"/>
-      <stop offset="52%" stop-color="#ECEFF4" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#3F9972" stop-opacity="0.18"/>
-    </linearGradient>
-  </defs>
-
-  <!-- Deep obsidian surface + restrained emerald aura -->
-  <rect x="0.5" y="0.5" width="1279" height="319" rx="18" fill="url(#surface)" stroke="#252A35" stroke-width="1"/>
-  <rect x="1" y="1" width="1278" height="318" rx="17.5" fill="url(#aura)"/>
-
-  <!-- Left: clean SF Pro Display / Inter wordmark & subtitle -->
-  <g transform="translate(88 0)">
-    <text x="0" y="155" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif" font-size="60" font-weight="700" letter-spacing="-1.8"><tspan fill="#ECEFF4">Bulkhead Studio</tspan><tspan fill="#3F9972" font-weight="400" dx="14">/</tspan><tspan fill="#5AC89B" font-weight="600" letter-spacing="-1.2" dx="14">web</tspan></text>
-    <text x="2" y="205" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif" font-size="20" font-weight="400" letter-spacing="-0.1"><tspan fill="#DCE2EB" font-weight="500">bulkhead.studio</tspan><tspan fill="#3F9972"> · </tspan><tspan fill="#8E99A8">Full-spectrum systems studio &amp; zero-telemetry privacy routes</tspan></text>
-  </g>
-
-  <!-- Right: canonical Watertight Seal mark from assets/bulkhead-icon.svg (~148px) -->
-  <g transform="translate(1040 160)">
-    <circle cx="0" cy="0" r="108" fill="none" stroke="url(#ring-rim)" stroke-width="1"/>
-    <g transform="scale(0.28)">
-      <!-- Chamfered twin watertight compartments with circular center aperture -->
-      <path d="M -192 -264 H -24 V -92.9516 A 96 96 0 0 0 -24 92.9516 V 264 H -192 L -264 192 V -192 Z M 24 -264 H 192 L 264 -192 V 192 L 192 264 H 24 V 92.9516 A 96 96 0 0 0 24 -92.9516 Z" fill="url(#metal)"/>
-      <!-- Solid locking core inside the negative-space seal -->
-      <circle cx="0" cy="0" r="46" fill="#ECEFF4"/>
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="banner-title">
+  <title id="banner-title">BULKHEAD in the International Code of Signals</title>
+  <rect width="1280" height="320" fill="#0B0B0D"/>
+  <g><path fill="#CE2029" d="M0 0H154.75L117.61 160L154.75 320H0Z"/></g>
+  <g><rect x="160.75" y="0" width="77.375" height="160" fill="#CE2029"/><rect x="238.125" y="0" width="77.375" height="160" fill="#F4F1EA"/><rect x="160.75" y="160" width="77.375" height="160" fill="#F4F1EA"/><rect x="238.125" y="160" width="77.375" height="160" fill="#CE2029"/></g>
+  <g><rect x="321.5" y="0" width="77.375" height="160" fill="#F5C400"/><rect x="398.875" y="160" width="77.375" height="160" fill="#F5C400"/></g>
+  <g><rect x="482.25" y="0" width="77.375" height="320" fill="#F5C400"/><rect x="559.625" y="0" width="77.375" height="320" fill="#12409B"/></g>
+  <g><rect x="643" y="0" width="77.375" height="320" fill="#F4F1EA"/><rect x="720.375" y="0" width="77.375" height="320" fill="#CE2029"/></g>
+  <g><rect x="803.75" y="0" width="154.75" height="160" fill="#12409B"/><rect x="803.75" y="160" width="154.75" height="160" fill="#CE2029"/></g>
+  <g><rect x="964.5" y="0" width="77.375" height="320" fill="#F4F1EA"/><path fill="#12409B" d="M1041.88 0H1119.25L1082.11 160L1119.25 320H1041.88Z"/></g>
+  <g><rect x="1125.25" y="0" width="154.75" height="320" fill="#F5C400"/><rect x="1125.25" y="80" width="154.75" height="160" fill="#12409B"/></g>
 </svg>

@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "bulkhead.studio — minimalist showcase site for Bulkhead Studio",
+  "description": "bulkhead.studio, the site of Bulkhead Studio",
   "scripts": {
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
@@ -14,7 +14,6 @@
   },
   "dependencies": {
     "@fontsource-variable/archivo": "5.3.1",
-    "@fontsource/ibm-plex-mono": "5.3.2",
     "astro": "5.18.2"
   },
   "devDependencies": {

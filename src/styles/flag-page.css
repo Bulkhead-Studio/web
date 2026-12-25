@@ -1,0 +1,144 @@
+/* A plain page: one signal flag at full height, and the text beside it. On a phone the flag flies above. */
+:root {
+  background: var(--white);
+  color: var(--black);
+  scrollbar-gutter: stable;
+}
+
+.flag-page {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  min-height: 100svh;
+}
+
+.signal {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  border-right: max(3px, 0.4vw) solid var(--black);
+}
+
+.signal.q {
+  background: var(--yellow);
+}
+
+.signal.u {
+  background:
+    linear-gradient(90deg, var(--red) 50%, var(--white) 0) 0 0 / 100% 50% no-repeat,
+    linear-gradient(90deg, var(--white) 50%, var(--red) 0) 0 100% / 100% 50% no-repeat;
+}
+
+.signal.v {
+  background: #fff;
+}
+
+.signal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.signal path {
+  stroke: var(--red);
+  stroke-width: clamp(56px, 11vw, 190px);
+}
+
+.flag-page main {
+  display: flex;
+  flex-direction: column;
+  max-width: 860px;
+  padding: clamp(24px, 4vw, 64px) max(clamp(20px, 4vw, 64px), env(safe-area-inset-right)) clamp(24px, 3vw, 48px) clamp(20px, 4vw, 64px);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.flag-page h1,
+.says {
+  font-size: clamp(30px, 4vw, 60px);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+}
+
+.flag-page h1 {
+  font-weight: 800;
+}
+
+.says {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.flag-page .lead {
+  margin-top: clamp(20px, 2.6vw, 40px);
+  max-width: 34em;
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.flag-page dl {
+  margin-top: clamp(24px, 3vw, 48px);
+}
+
+.flag-page dt {
+  padding-top: 0.9em;
+  border-top: 2px solid var(--black);
+  font-weight: 750;
+}
+
+.flag-page dd {
+  max-width: 40em;
+  padding: 0.25em 0 1.4em;
+}
+
+.flag-page ul {
+  display: grid;
+  gap: 0.4em;
+  padding-left: 1.1em;
+}
+
+.flag-page a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.18em;
+}
+
+.flag-page a:focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 4px;
+}
+
+.flag-page nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.6em;
+  margin-top: auto;
+  padding-top: clamp(24px, 4vw, 56px);
+}
+
+.flag-page nav a {
+  padding: 0.5em 0;
+  text-decoration: none;
+}
+
+.flag-page nav a:hover,
+.flag-page nav a[aria-current] {
+  text-decoration: underline;
+}
+
+@media (max-width: 760px) {
+  .flag-page {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .signal {
+    position: static;
+    height: 26svh;
+    border-right: 0;
+    border-bottom: 3px solid var(--black);
+  }
+}

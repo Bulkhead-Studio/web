@@ -1,0 +1,8 @@
+Inspect https://github.com/Bulkhead-Studio/agent-os and help me adopt Agent OS safely. Do NOT modify files yet—follow these 3 phases:
+
+1. Discover & diagnose (read-only): Inspect my installed coding harnesses, existing global rules/skills/hooks, and active repos. Also mine recent session logs/transcripts wherever my harness stores them (e.g. ~/.claude/projects, ~/.codex/sessions, editor/agent logs, or recent git log) to spot recurring friction, missing validation loops, bloated docs, or repeated corrections.
+2. Propose & interview: Share a concise diagnosis + top wins from my past sessions, then ask me to confirm:
+   - Which harnesses to wire and which existing personal rules/hosts/orgs/skills belong in gitignored ~/.agents/local/ (AGENTS.local.md, guard.json, pii.json, local/skills/).
+   - Which repos to convert (`aos adopt`) or start fresh (`aos new`), plus tier, visibility, or live-synced `mode = "fork"`.
+   - Which recurring mistakes from past sessions to turn into deterministic checks (`check-invariants.py`) instead of prose.
+3. Execute & verify (only after I approve): Clone Agent OS to ~/.agents, preserve my personal config in ~/.agents/local/, run `~/.agents/sync.sh --apply` (if Codex reports an untrusted command guard, pause and ask me to trust it in `codex` -> `/hooks`, then verify with `~/.agents/sync.sh --check --home-only`), convert approved repos with `~/.agents/bin/aos adopt <path> --tier 2 --json` + `~/.agents/skills/repo-knowledge-stack/SKILL.md` (Code-as-Truth), and verify each with `~/.agents/bin/aos doctor <path> --run-invariants`.

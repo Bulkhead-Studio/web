@@ -1,0 +1,12 @@
+---
+/** Agent OS: the pilot flag at full size, with the prompt people paste into their coding agent. */
+import Trip from '../components/Trip.astro';
+import { PAGES } from '../data/pages.js';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const image = { src: '/og/agent-os.jpg', alt: 'Agent OS. One setup for all your coding agents.' };
+---
+
+<BaseLayout {...PAGES['agent-os']} image={image}>
+  <Trip view="agent-os" />
+</BaseLayout>

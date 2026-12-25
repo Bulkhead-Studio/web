@@ -1,54 +1,29 @@
 ---
-/**
- * Support Route (/support) — zero JS, zero project catalog clutter.
- */
-import UtilityLayout from '../layouts/UtilityLayout.astro';
+/** Support. Names no app and no technology. */
 import { STUDIO } from '../data/vessels';
+import FlagLayout from '../layouts/FlagLayout.astro';
 ---
 
-<UtilityLayout
-  title="Support — Bulkhead Studio"
-  description="Support channels for Bulkhead Studio: GitHub and support@bulkhead.studio."
-  kicker="Support & Contact"
+<FlagLayout
+  title="Support, Bulkhead Studio"
+  description="Help with anything from Bulkhead Studio: write to support@bulkhead.studio or open an issue on GitHub."
+  path="/support"
   heading="Support"
-  lead="Bug reports, systems and hardware compatibility notes, and security disclosures are handled via GitHub or direct email."
-  canonicalPath="/support"
+  flag="V"
 >
-  <div class="manifest-grid">
-    <div class="manifest-row">
-      <div class="manifest-key">GitHub Organization</div>
-      <div class="manifest-val">
-        Open an issue in the relevant repository under{' '}
-        <a href={STUDIO.orgUrl} rel="noopener noreferrer" target="_blank">
-          github.com/Bulkhead-Studio ↗
-        </a>
-        .
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Direct Email</div>
-      <div class="manifest-val">
-        <a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a>
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Security Advisories</div>
-      <div class="manifest-val">
-        Report vulnerabilities privately via{' '}
-        <a href={STUDIO.securityUrl} rel="noopener noreferrer" target="_blank">
-          GitHub Security Advisories ↗
-        </a>
-        .
-      </div>
-    </div>
-
-    <div class="manifest-row">
-      <div class="manifest-key">Privacy Policy</div>
-      <div class="manifest-val">
-        <a href="/privacy">bulkhead.studio/privacy</a> — Data Not Collected.
-      </div>
-    </div>
-  </div>
-</UtilityLayout>
+  <p class="lead">Something broken, or a question? Write to us, or open an issue.</p>
+  <dl>
+    <dt>Email</dt>
+    <dd><a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a></dd>
+    <dt>Bugs</dt>
+    <dd>
+      Open an issue in the project’s repository at{' '}
+      <a href={STUDIO.orgUrl} target="_blank" rel="noopener noreferrer">github.com/Bulkhead-Studio</a>.
+    </dd>
+    <dt>Security</dt>
+    <dd>
+      Report a vulnerability privately through{' '}
+      <a href={STUDIO.securityUrl} target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a>.
+    </dd>
+  </dl>
+</FlagLayout>

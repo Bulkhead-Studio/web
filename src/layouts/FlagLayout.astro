@@ -1,0 +1,37 @@
+---
+/**
+ * The plain pages: Privacy, Support, 404 and app privacy policies. Each flies one signal flag beside its text.
+ * INVARIANT: no script. The flags are CSS and one SVG cross.
+ */
+import BaseLayout from './BaseLayout.astro';
+import { PAGE_SIGNALS } from '../data/signals';
+import '../styles/flag-page.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  heading: string;
+  flag: keyof typeof PAGE_SIGNALS;
+  noindex?: boolean;
+}
+
+const { title, description, path, heading, flag, noindex } = Astro.props;
+const LINKS = [['/', 'Bulkhead Studio'], ['/privacy', 'Privacy'], ['/support', 'Support']] as const;
+---
+
+<BaseLayout title={title} description={description} path={path} noindex={noindex} themeColor={flag === 'Q' ? '#f5c400' : '#f4f1ea'}>
+  <div class="flag-page">
+    <div class={`signal ${flag.toLowerCase()}`} aria-hidden="true">
+      {flag === 'V' && <svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100M100 0L0 100" vector-effect="non-scaling-stroke" /></svg>}
+    </div>
+    <main>
+      <h1>{heading}</h1>
+      <p class="says">{PAGE_SIGNALS[flag]}</p>
+      <slot />
+      <nav aria-label="Site">
+        {LINKS.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </main>
+  </div>
+</BaseLayout>

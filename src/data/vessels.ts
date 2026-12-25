@@ -1,31 +1,17 @@
 /**
- * Studio craft domains and unlisted App Store Connect privacy manifests for bulkhead.studio.
+ * Studio facts, and the App Store privacy policy of each app.
  *
- * INVARIANT: Homepage (`/`), `/privacy`, and `/support` intentionally expose zero individual
- * project details — only the studio thesis and five full-spectrum craft domains. Active per-app
- * privacy route (`/ballast/privacy`) remains live, static, and unlisted
- * (`noindex`) solely for App Store Connect compliance; retired routes (`/tare/privacy`,
- * `/knurl/privacy`, `/gram/privacy`) 301-redirect to `/ballast/privacy` via `public/_redirects`.
+ * INVARIANT: `/`, `/privacy` and `/support` name no app and no technology; both date faster than the site does.
+ * Per-app policies (`/ballast/privacy`) are static and `noindex`, live only for App Store Connect. Retired ones (`/tare`,
+ * `/knurl`, `/gram`) redirect there through `public/_redirects`.
  */
 
-export interface DomainPlate {
-  readonly index: string;
-  readonly azimuth: string;
-  readonly deg: number;
-  readonly tag: string;
-  readonly title: string;
-  readonly detail: string;
-  readonly accent: 'emerald' | 'brass';
-}
-
 export interface UnlistedAppPrivacy {
-  readonly code: string;
   readonly slug: 'ballast';
   readonly name: string;
   readonly repoUrl: string;
   readonly repoLabel: string;
   readonly platform: string;
-  readonly role: string;
   readonly summary: string;
   readonly networkPosture: string;
   readonly appStoreLabel: 'Data Not Collected';
@@ -37,71 +23,21 @@ export interface UnlistedAppPrivacy {
 
 export const STUDIO = {
   name: 'Bulkhead Studio',
-  tagline: 'One-man agentic software factory.',
   domain: 'https://bulkhead.studio',
   orgUrl: 'https://github.com/Bulkhead-Studio',
   securityUrl: 'https://github.com/Bulkhead-Studio/web/security/advisories',
   supportEmail: 'support@bulkhead.studio',
-  license: 'MIT',
 } as const;
 
-export const DOMAINS: readonly DomainPlate[] = [
-  {
-    index: '01',
-    azimuth: '000°',
-    deg: 0,
-    tag: 'CUDA / AI',
-    title: 'GPU Inference & Local AI',
-    detail: 'Custom C++20, CUDA & PTX inference engines, local-first AI runtimes, and zero-cloud serving.',
-    accent: 'brass',
-  },
-  {
-    index: '02',
-    azimuth: '072°',
-    deg: 72,
-    tag: 'AGENTS / MCP',
-    title: 'Agent Harnesses & MCP',
-    detail: 'Policy-governed agent runtimes and self-hosted MCP workspaces engineered in Rust, Go, and Swift.',
-    accent: 'emerald',
-  },
-  {
-    index: '03',
-    azimuth: '144°',
-    deg: 144,
-    tag: 'SIMULATION',
-    title: 'GPU Physics & Simulation',
-    detail: 'Real-time 3D GPU aerodynamics, deterministic numerical solvers, and custom compute pipelines.',
-    accent: 'brass',
-  },
-  {
-    index: '04',
-    azimuth: '216°',
-    deg: 216,
-    tag: 'RUST / HW',
-    title: 'Rust Hardware & Appliances',
-    detail: 'Pure-Rust voice hubs, local-LAN smart-home appliances, and deterministic embedded controllers.',
-    accent: 'emerald',
-  },
-  {
-    index: '05',
-    azimuth: '288°',
-    deg: 288,
-    tag: 'SWIFT / OS',
-    title: 'Native Apple Instruments',
-    detail: 'Swift iOS, watchOS & macOS instruments, HealthKit & BLE sensor kernels, and 0%-idle extensions.',
-    accent: 'emerald',
-  },
-] as const;
+export const AGENT_OS_URL = 'https://github.com/Bulkhead-Studio/agent-os';
 
 export const UNLISTED_APP_PRIVACY: readonly UnlistedAppPrivacy[] = [
   {
-    code: 'BH-01',
     slug: 'ballast',
     name: 'Ballast',
     repoUrl: 'https://github.com/Bulkhead-Studio/ballast',
     repoLabel: 'github.com/Bulkhead-Studio/ballast',
     platform: 'iOS 26+ · watchOS · HealthKit · WorkoutKit · CoreBluetooth',
-    role: 'Strength, running, recovery, nutrition, and smart-scale tracking with Apple Health as truth and local Ballast MCP',
     summary:
       'Strength, running, recovery, nutrition, and smart-scale tracking with Apple Health as truth and local Ballast MCP. Bulkhead Studio operates zero servers and collects zero personal data.',
     networkPosture: 'Zero studio backend · User-controlled optional connections only',

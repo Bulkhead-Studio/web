@@ -1,0 +1,48 @@
+/*
+ * One typeface, five colours. Archivo carries its weight (100 to 900) and width (62 to 125) axes in one 43 KB file, cut down to
+ * printable ASCII and a few marks by scripts/build-type.py. The colours are the bunting of the International Code of Signals.
+ */
+@font-face {
+  font-family: 'Archivo';
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url('../assets/archivo.woff2') format('woff2');
+}
+
+:root {
+  --red: #ce2029;
+  --white: #f4f1ea;
+  --yellow: #f5c400;
+  --blue: #12409b;
+  --black: #0b0b0d;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Read aloud, never seen. */
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

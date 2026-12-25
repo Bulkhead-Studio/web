@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/bulkhead-web-banner.svg" width="820" alt="Bulkhead Studio Web — bulkhead.studio" />
+  <img src="assets/bulkhead-web-banner.svg" width="820" alt="BULKHEAD spelled in eight maritime signal flags" />
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 
 ---
 
-**`bulkhead.studio`** (`Bulkhead-Studio/web`) — Blazing-fast, zero-tracker showcase site for **Bulkhead Studio**: a one-man agentic software factory spanning custom C++20/CUDA GPU inference engines, 3D GPU physics simulation, policy-governed agent harnesses & self-hosted MCP workspaces (Rust/Go/Swift), pure-Rust hardware/voice appliances, and native Apple instruments ([`Ballast`](https://github.com/Bulkhead-Studio/ballast)), plus unlisted App Store privacy routes. **Zero docs trees, zero trackers, zero bloat.**
+**[`bulkhead.studio`](https://bulkhead.studio)** spells its name in maritime signal flags, welds it onto a steel plate as you scroll, then lets you slosh water against it. One static document, no trackers, and nothing on it says what it is made of.
 
 ## Start here
 
@@ -20,5 +20,7 @@
 | Agent instructions & verification gates | [`AGENTS.md`](AGENTS.md) |
 | Architectural decisions & rejected options | [`DECISIONS.md`](DECISIONS.md) |
 | Trust boundaries & security policy | [`SECURITY.md`](SECURITY.md) |
+| The scroll, and what happens when | [`src/scripts/trip.js`](src/scripts/trip.js) |
+| Flags · steel · water | [`signals.js`](src/scripts/signals.js) · [`weld.js`](src/scripts/weld.js) · [`water.js`](src/scripts/water.js) |
 | Canonical studio icon (SVG / PNG) | [`assets/bulkhead-icon.svg`](assets/bulkhead-icon.svg) |
 | Executable invariants & negative controls | [`scripts/check-invariants.py`](scripts/check-invariants.py) |

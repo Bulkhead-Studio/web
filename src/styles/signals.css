@@ -1,0 +1,557 @@
+/*
+ * The flags. Three layers: flat CSS flags (always complete), one canvas of cloth over them (.gl), and real text on top.
+ * Hoist is always left. INVARIANT: signals.js sets the grid's tracks and this file only names them, except without script,
+ * where :hover and :focus open a flag by the same proportions (--gx, --gy).
+ */
+.signals {
+  --seam: max(3px, 0.4cqw);
+  --pad: max(12px, 1.5cqw);
+  --gx: 2.3; /* how far an open flag's tracks grow */
+  --gy: 1.4;
+  --open: calc((100cqw - 3 * var(--seam)) * var(--gx) / (var(--gx) + 3)); /* its width once open: words are set for that, and never reflow */
+  --say: min(3.65cqw, 4.32cqw - 5.2px, 5.85cqh);
+  --loud: min(4.5cqw, 7.2cqh);
+  --name: max(13px, min(2.36cqw, 5cqh));
+  color: var(--black);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  pointer-events: none; /* only flags and pages catch the pointer; the wall shows, and works, between them */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.signals button {
+  border: 0;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.flags {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: var(--seam);
+  grid-template-columns: var(--c1, 1fr) var(--c2, 1fr) var(--c3, 1fr) var(--c4, 1fr);
+  grid-template-rows: var(--r1, 1fr) var(--r2, 1fr);
+}
+
+.flag {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  color: var(--white);
+  outline: 0;
+  pointer-events: auto;
+  text-decoration: none;
+}
+
+.flag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--cloth);
+  transform: scaleX(var(--p, 1));
+  transform-origin: 0 50%;
+}
+
+.gl .flag::before {
+  display: none;
+}
+
+/* No flash of flat flags before the hoist; but if the script never comes, the page comes up by itself. */
+@media (scripting: enabled) {
+  .signals:not(.ready) {
+    animation: late 0s 3s backwards;
+  }
+}
+
+@keyframes late {
+  from {
+    visibility: hidden;
+  }
+}
+
+.b { grid-area: 1 / 1; --cloth: var(--red); }
+.u { grid-area: 1 / 2; --cloth: linear-gradient(90deg, var(--red) 50%, var(--white) 0) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, var(--white) 50%, var(--red) 0) 0 100% / 100% 50% no-repeat; }
+.l { grid-area: 1 / 3; --cloth: linear-gradient(90deg, var(--yellow) 50%, var(--black) 0) 0 0 / 100% 50% no-repeat, linear-gradient(90deg, var(--black) 50%, var(--yellow) 0) 0 100% / 100% 50% no-repeat; }
+.k { grid-area: 1 / 4; --cloth: linear-gradient(90deg, var(--yellow) 50%, var(--blue) 0); }
+.h { grid-area: 2 / 1; --cloth: linear-gradient(90deg, var(--white) var(--split, 50%), var(--red) 0); }
+.e { grid-area: 2 / 2; --cloth: linear-gradient(var(--blue) 50%, var(--red) 0); }
+.a { grid-area: 2 / 3; --cloth: linear-gradient(90deg, var(--white) 50%, var(--blue) 0); }
+.d { grid-area: 2 / 4; --cloth: linear-gradient(var(--yellow) 25%, var(--blue) 0 75%, var(--yellow) 0); }
+
+:is(.b, .a)::before {
+  clip-path: polygon(0 0, 100% 0, 76% 50%, 100% 100%, 0 100%);
+}
+
+/* Focus: a white line between two black ones, just inside the compartment, visible on any cloth. */
+.signals :is(.flag, .copy):focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 2px var(--black), inset 0 0 0 2px var(--black);
+  pointer-events: none;
+}
+
+/* A meaning sits in one flat field of its flag and is clipped by it, so it can never cross onto another colour. */
+.meaning {
+  position: absolute;
+  overflow: clip;
+  font-size: var(--say);
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+.flag.open .meaning {
+  opacity: 1;
+  transition: opacity 0.22s 0.1s;
+}
+
+.meaning > span {
+  position: absolute;
+  left: var(--pad);
+  top: calc(var(--pad) - 0.148em);
+  width: calc(var(--field) - 2 * var(--pad));
+}
+
+.b .meaning { inset: 0 24% 0 0; --field: calc(var(--open) * 0.76); font-size: var(--loud); font-stretch: 82%; color: #fff; }
+.u .meaning { inset: 50% 50% 0 0; --field: calc(var(--open) / 2); font-stretch: 95%; color: var(--black); }
+.l .meaning { inset: 50% 50% 0 0; --field: calc(var(--open) / 2); font-stretch: 95%; color: #fff; }
+.k .meaning { inset: 0 0 0 50%; --field: calc(var(--open) / 2); font-stretch: 75%; color: #fff; }
+.h .meaning { inset: 0 0 0 50%; --field: calc(var(--open) / 2); font-stretch: 75%; color: #fff; }
+.e .meaning { inset: 0 0 50%; --field: var(--open); font-size: var(--loud); color: #fff; }
+.a .meaning { inset: 0 50% 0 0; --field: calc(var(--open) / 2); font-stretch: 75%; color: var(--black); }
+.d .meaning { inset: 25% 0; --field: var(--open); font-size: var(--loud); color: #fff; }
+
+.go {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: 0.9em;
+  font-size: max(13px, 0.62em);
+}
+
+.go svg {
+  flex: none;
+  width: 1.15em;
+  height: 0.8em;
+  transform: translateX(-0.6em);
+  transition: transform 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) 0.12s;
+}
+
+.open .go svg {
+  transform: none;
+}
+
+.go path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+}
+
+/* The studio's name is printed on the white half of H (of A when tall) and clipped by it. */
+.name {
+  position: relative;
+  z-index: 1;
+  grid-area: 2 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  width: 50%;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--pad) 0 calc(var(--pad) + var(--bar)) max(var(--pad), env(safe-area-inset-left));
+  overflow: clip;
+  font-size: var(--name);
+  font-stretch: 94%;
+  line-height: 0.94;
+  outline: 0;
+  pointer-events: none;
+  transition: opacity 0.25s 0.1s;
+  white-space: nowrap;
+}
+
+.signals:is(.agent-os, .hoisting, .struck) .name,
+.name.tight {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+
+/* ---- Agent OS: the H flag at full size ---- */
+
+.agent {
+  --lead: min(4cqw, 6.4cqh);
+  --measure: calc(50cqw - 2 * var(--pad));
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: 1fr / var(--split, 50%) 1fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.24s, visibility 0s 0.24s;
+}
+
+.agent-os .agent {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.2s;
+}
+
+.hoisting .agent {
+  opacity: 0;
+}
+
+/* Until the script has the cloth up, the page is printed on a flat flag. */
+.agent-os:not(.ready) .flags {
+  visibility: hidden;
+}
+
+.agent-os:not(.ready) .agent {
+  background: linear-gradient(90deg, var(--white) var(--split, 50%), var(--red) 0);
+}
+
+
+.white {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--pad);
+  padding-left: max(var(--pad), env(safe-area-inset-left));
+  padding-bottom: calc(var(--pad) + var(--bar));
+  clip-path: inset(0 var(--cut, 0px) 0 0);
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.agent-name,
+.statement {
+  font-size: var(--lead);
+  line-height: 1.02;
+  letter-spacing: -0.022em;
+}
+
+.agent-name {
+  margin-top: -0.12em;
+  font-weight: 800;
+  outline: 0;
+}
+
+.statement {
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.beats {
+  margin-top: 0.9em;
+  font-size: clamp(14px, 1.3cqw, 22px);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-wrap: pretty;
+}
+
+/* All of it can be read before it is copied. Where it does not fit it scrolls, and is visibly cut off. */
+.prompt {
+  flex: 1 1 0;
+  min-height: 0;
+  margin-top: 1.5em;
+  padding: 0.2em 1em 2.4em 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: clamp(13px, 0.98cqw, 17px);
+  font-weight: 450;
+  line-height: 1.5;
+  letter-spacing: 0;
+  overflow-wrap: break-word;
+  white-space: pre-wrap;
+  -webkit-mask: linear-gradient(#000 calc(100% - 2.6em), transparent);
+  mask: linear-gradient(#000 calc(100% - 2.6em), transparent);
+}
+
+.prompt b {
+  font-weight: 750;
+}
+
+.white :is(a, .prompt):focus-visible {
+  outline: 3px solid var(--black);
+  outline-offset: 4px;
+}
+
+.white .prompt:focus-visible {
+  -webkit-mask: none; /* it would hide the outline */
+  mask: none;
+}
+
+/* Hardly any height left, or a lot of zoom: the whole white half scrolls instead of a slit of it. */
+@container stage (height < 420px) {
+  .white {
+    overflow-y: auto;
+  }
+
+  .prompt {
+    flex: none;
+    overflow: visible;
+    -webkit-mask: none;
+    mask: none;
+  }
+}
+
+.agent-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1em;
+  padding-top: 1em;
+  font-size: clamp(14px, 1.12cqw, 20px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+}
+
+.agent-foot p {
+  text-align: right;
+}
+
+.agent-foot a {
+  color: inherit;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.16em;
+}
+
+.agent-foot .way-home {
+  font-size: var(--name);
+  font-stretch: 125%;
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.agent-foot .way-home:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.09em;
+}
+
+.way-home span {
+  display: block;
+}
+
+.signals .copy {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  color: #fff;
+  cursor: pointer;
+  outline: 0;
+}
+
+.face {
+  position: absolute;
+  inset: 0 0 var(--bar);
+  display: grid;
+  grid-template-rows: 1fr auto 0fr;
+  padding: var(--pad);
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 1.25, 0.4, 1);
+}
+
+.copied .face {
+  grid-template-rows: 1fr auto 1.1em;
+}
+
+.word {
+  grid-row: 2;
+  margin-left: -0.045em;
+  font-size: calc(var(--measure) / 3.08);
+  font-stretch: 125%;
+  line-height: 1.09;
+  transition: font-stretch 0.45s cubic-bezier(0.2, 1.25, 0.4, 1), margin 0.45s;
+  white-space: nowrap;
+}
+
+.copied .word {
+  margin-left: -0.022em;
+  font-stretch: 81%;
+}
+
+.failed .word {
+  font-stretch: 75%;
+  line-height: 0.98;
+  white-space: normal;
+}
+
+.face,
+.then {
+  font-size: calc(var(--measure) / 10.85);
+}
+
+.then {
+  grid-row: 3;
+  min-height: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+  white-space: nowrap;
+}
+
+.copied .then {
+  opacity: 1;
+  transition-delay: 0.12s;
+}
+
+/* Turning the page: "makes things." goes, "Bulkhead Studio" sinks into its place and there becomes the way home; and back again. */
+@container stage (aspect-ratio >= 1/1) {
+  .name span {
+    transition: transform 0.5s cubic-bezier(0.3, 1.15, 0.4, 1), opacity 0.2s 0.16s;
+  }
+
+  .signals.agent-os .name {
+    opacity: 1;
+    visibility: hidden;
+    transition: visibility 0s 0.5s;
+  }
+
+  .agent-os .name span {
+    transform: translateY(1.88em);
+    transition: transform 0.5s cubic-bezier(0.3, 1.15, 0.4, 1), opacity 0.12s;
+  }
+
+  .agent-os .name span:nth-child(n + 3) {
+    opacity: 0;
+  }
+}
+
+/* ---- Taller than wide: two across, four down, and an upright pilot flag ---- */
+
+@container stage (aspect-ratio < 1/1) {
+  .flags {
+    grid-template-columns: var(--c1, 1fr) var(--c2, 1fr);
+    grid-template-rows: var(--r1, 1fr) var(--r2, 1fr) var(--r3, 1fr) var(--r4, 1fr);
+    --gx: 3;
+    --gy: 2.4;
+    --open: calc((100cqw - var(--seam)) * var(--gx) / (var(--gx) + 1));
+    --say: min(6.8cqw, 4.4cqh);
+    --loud: min(8.4cqw, 5.4cqh);
+  }
+
+  .flags,
+  .agent {
+    --pad: max(12px, 2.2cqw);
+    --name: min(5.2cqw, 3.6cqh);
+  }
+
+  .b { grid-area: 1 / 1; }
+  .u { grid-area: 1 / 2; }
+  .l { grid-area: 2 / 1; }
+  .k { grid-area: 2 / 2; }
+  .h { grid-area: 3 / 1; }
+  .e { grid-area: 3 / 2; }
+  .a, .name { grid-area: 4 / 1; }
+  .d { grid-area: 4 / 2; }
+
+  .name { font-stretch: 84%; }
+  :is(.k, .h, .a) .meaning { font-stretch: 66%; }
+  :is(.u, .l) .meaning { font-stretch: 84%; }
+  .d .meaning { font-stretch: 92%; }
+
+  .agent {
+    --split: 72%;
+    --lead: min(7.6cqw, 5.2cqh);
+  }
+
+  .beats {
+    margin-top: 0.8em;
+  }
+
+  .agent-foot {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 0.9em;
+  }
+
+  .agent-foot p {
+    text-align: left;
+  }
+
+  .face,
+  .copied .face {
+    left: min(2.8cqw, 2cqh);
+    grid-template-rows: auto;
+    grid-template-columns: 1fr auto 0px;
+    align-content: center;
+    align-items: baseline;
+    font-size: min(6cqw, 3.6cqh);
+    text-orientation: sideways;
+    transition-property: grid-template-columns;
+    writing-mode: vertical-rl;
+  }
+
+  .copied .face {
+    grid-template-columns: 1fr auto 11.4em;
+  }
+
+  .word,
+  .copied .word {
+    grid-area: 1 / 2;
+    margin: 0;
+    font-size: min(24cqw, 16.4cqh);
+  }
+
+  .then {
+    grid-area: 1 / 3;
+    padding-top: 0.7em;
+    font-size: min(6cqw, 3.6cqh);
+  }
+}
+
+/* ---- Without script: the same picture, opened by :hover and :focus; the pages are ordinary links ---- */
+
+@media (scripting: none) {
+  .prompt {
+    user-select: all;
+    -webkit-user-select: all;
+  }
+
+  .flags {
+    transition: grid-template-columns 0.5s cubic-bezier(0.2, 0.9, 0.25, 1), grid-template-rows 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .flag:is(:hover, :focus-visible) .meaning {
+    opacity: 1;
+    transition: opacity 0.22s 0.1s;
+  }
+
+  .go svg {
+    transform: none;
+  }
+
+  @container stage (aspect-ratio >= 1/1) {
+    .flags:has(.flag:is(:hover, :focus-visible)) .name { font-stretch: 62%; }
+    .flags:has(:is(.b, .h):is(:hover, :focus-visible)) .name { font-stretch: 125%; }
+    .flags:has(:is(.b, .h):is(:hover, :focus-visible)) { --c1: 2.3fr; }
+    .flags:has(:is(.u, .e):is(:hover, :focus-visible)) { --c2: 2.3fr; }
+    .flags:has(:is(.l, .a):is(:hover, :focus-visible)) { --c3: 2.3fr; }
+    .flags:has(:is(.k, .d):is(:hover, :focus-visible)) { --c4: 2.3fr; }
+    .flags:has(:is(.b, .u, .l, .k):is(:hover, :focus-visible)) { --r1: 1.4fr; }
+    .flags:has(:is(.h, .e, .a, .d):is(:hover, :focus-visible)) { --r2: 1.4fr; }
+  }
+
+  @container stage (aspect-ratio < 1/1) {
+    .flags:has(:is(.b, .l, .h, .a):is(:hover, :focus-visible)) { --c1: 3fr; }
+    .flags:has(:is(.u, .k, .e, .d):is(:hover, :focus-visible)) { --c2: 3fr; }
+    .flags:has(:is(.b, .u):is(:hover, :focus-visible)) { --r1: 2.4fr; }
+    .flags:has(:is(.l, .k):is(:hover, :focus-visible)) { --r2: 2.4fr; }
+    .flags:has(:is(.h, .e):is(:hover, :focus-visible)) { --r3: 2.4fr; }
+    .flags:has(:is(.a, .d):is(:hover, :focus-visible)) { --r4: 2.4fr; }
+    .flags:has(:is(.b, .l, .h, .a):is(:hover, :focus-visible)) .name { font-stretch: 125%; }
+    .flags:has(:is(.u, .k, .e, .d):is(:hover, :focus-visible)) .name { opacity: 0; }
+  }
+}

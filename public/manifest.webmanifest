@@ -1,11 +1,11 @@
 {
   "name": "Bulkhead Studio",
   "short_name": "Bulkhead",
-  "description": "One-man agentic software factory building custom GPU inference engines, 3D GPU simulation, policy-governed agent harnesses and MCP workspaces, pure-Rust hardware appliances, and native Apple instruments.",
+  "description": "Bulkhead Studio makes things.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#090C10",
-  "theme_color": "#090C10",
+  "background_color": "#0b0b0d",
+  "theme_color": "#0b0b0d",
   "icons": [
     {
       "src": "/favicon.svg",

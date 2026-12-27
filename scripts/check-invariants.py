@@ -94,6 +94,16 @@ def check_private(root: Path) -> tuple[str, str]:
     return "pass", r.stdout.strip()
 
 
+def check_dead_code(root: Path) -> tuple[str, str]:
+    gate = root / "scripts" / "check-dead-code.sh"
+    if not gate.is_file():
+        return "fail", "missing scripts/check-dead-code.sh -> run `aos gates sync`"
+    r = run_cmd(["bash", str(gate), "--root", str(root)])
+    if r.returncode != 0:
+        return "fail", (r.stdout + "\n" + r.stderr).strip()
+    return "pass", r.stdout.strip()
+
+
 REQUIRED_DIST_ROUTES = (
     "index.html",
     "404.html",
@@ -502,8 +512,8 @@ def check_makefile_fail_closed(root: Path) -> tuple[str, str]:
 
 def selftest_controls(root: Path) -> tuple[str, str]:
     errors: list[str] = []
-    # 1. Verify bundled check-docs & check-private negative controls
-    for name in ("check-docs.sh", "check-private.sh"):
+    # 1. Verify bundled check-docs, check-private & check-dead-code negative controls
+    for name in ("check-docs.sh", "check-private.sh", "check-dead-code.sh"):
         gate = root / "scripts" / name
         if gate.is_file():
             r = run_cmd(["bash", str(gate), "--self-test"])
@@ -632,7 +642,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             errors.append("check_dist_invariants missed stale retired privacy HTML route")
     if errors:
         return "fail", "; ".join(errors)
-    return "pass", "self-tests ok (docs, private, syntax, makefile, csp, redirects, dist negative controls)"
+    return "pass", "self-tests ok (docs, private, dead-code, syntax, makefile, csp, redirects, dist negative controls)"
 
 
 def main() -> int:
@@ -649,6 +659,7 @@ def main() -> int:
         ("script-syntax", check_script_syntax),
         ("check-docs", check_docs),
         ("check-private", check_private),
+        ("check-dead-code", check_dead_code),
         ("cloudflare-csp", check_cloudflare_csp),
         ("dist-invariants", check_dist_invariants),
         ("makefile-fail-closed", check_makefile_fail_closed),

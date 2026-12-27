@@ -6,7 +6,7 @@ The site of **Bulkhead Studio** (`https://bulkhead.studio`, GitHub `Bulkhead-Stu
 
 ```sh
 npm run build && ./scripts/check-invariants.py && ./scripts/check-invariants.py --self-test
-./scripts/check-docs.sh && ./scripts/check-private.sh
+./scripts/check-docs.sh && ./scripts/check-private.sh && ./scripts/check-dead-code.sh
 npx wrangler dev                      # real CSP; WebKit upgrades 127.0.0.1 under upgrade-insecure-requests (strip or use HTTPS + test delayed CSS)
 uv run scripts/build-type.py          # after using a character the font was cut without
 ./scripts/check-invariants.py --live  # after a deploy, or when the agent-os README prompt changes

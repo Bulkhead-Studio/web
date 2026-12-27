@@ -22,5 +22,5 @@
 | Trust boundaries & security policy | [`SECURITY.md`](SECURITY.md) |
 | The scroll, and what happens when | [`src/scripts/trip.js`](src/scripts/trip.js) |
 | Flags · steel · water | [`signals.js`](src/scripts/signals.js) · [`weld.js`](src/scripts/weld.js) · [`water.js`](src/scripts/water.js) |
-| Canonical studio icon (SVG / PNG) | [`assets/bulkhead-icon.svg`](assets/bulkhead-icon.svg) |
+| Canonical studio icon (SVG) | [`assets/bulkhead-icon.svg`](assets/bulkhead-icon.svg) |
 | Executable invariants & negative controls | [`scripts/check-invariants.py`](scripts/check-invariants.py) |

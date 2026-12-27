@@ -4,7 +4,7 @@
  */
 import { STUDIO } from './vessels';
 
-export interface Signal {
+interface Signal {
   readonly letter: string;
   readonly lines: readonly string[];
   readonly link?: { readonly href: string; readonly label: string; readonly turn?: boolean };

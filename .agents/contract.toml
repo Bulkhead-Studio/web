@@ -1,4 +1,4 @@
-# Repository Agent-OS contract (read by check-docs.sh and `aos doctor`).
+# Repository Agent-OS contract (read by check-docs.sh, check-dead-code.sh, and `aos doctor`).
 # Precedence: CLI flags > env vars > .agents/contract.toml > defaults.
 
 [repo]
@@ -25,3 +25,7 @@ check_bare_skills_dir = true
 dir = "scripts"
 sync_check_docs = true
 sync_check_private = true
+sync_check_dead_code = true
+
+[dead_code]
+enabled = true

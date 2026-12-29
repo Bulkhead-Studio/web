@@ -2,6 +2,9 @@
  * Every line of the ship, as SVG paths in the units of hull.js.
  * INVARIANT: no line ends in mid-air, and everything in a room stands on, hangs from or leans against something, inside its
  * walls. scripts/check-drawing.mjs measures both. An end that is meant to be free (a tap, an anchor's arm) says so: `free`.
+ * WHY a list: these pictures were drawn from the ship by hand, and a change here does not reach them. public/og/*.jpg,
+ * assets/bulkhead-web-banner.svg, the icon (public/favicon.svg, public/apple-touch-icon.png, assets/bulkhead-icon.svg), and
+ * the banner in Bulkhead-Studio/.github.
  */
 import { bow, deck, HANGING, keel, ROOMS, stern } from './hull.js';
 

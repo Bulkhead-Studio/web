@@ -39,7 +39,7 @@ export const UNLISTED_APP_PRIVACY: readonly UnlistedAppPrivacy[] = [
     repoLabel: 'github.com/Bulkhead-Studio/ballast',
     platform: 'iOS 26+ · watchOS · HealthKit · WorkoutKit · CoreBluetooth',
     summary:
-      'Strength, running, recovery, nutrition, and smart-scale tracking with Apple Health as truth and local Ballast MCP. Bulkhead Studio operates zero servers and collects zero personal data.',
+      'Strength, running, recovery, nutrition, and smart-scale tracking with Apple Health as truth and local Ballast MCP. Bulkhead Studio is one person, not a company. It operates zero servers and collects zero personal data.',
     networkPosture: 'Zero studio backend · User-controlled optional connections only',
     appStoreLabel: 'Data Not Collected',
     dataAccess: [

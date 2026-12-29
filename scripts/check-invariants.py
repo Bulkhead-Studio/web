@@ -22,6 +22,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Callable
@@ -158,29 +159,12 @@ FORBIDDEN_VENDOR_RE = re.compile(
     r"\b(?:Claude|Codex|Cursor|Antigravity|Gemini|OpenAI|ChatGPT|Anthropic|Copilot|T3 Code)\b|\b(?:claude\.ai|openai\.com|anthropic\.com)\b"
 )
 
-# Verbatim from Pub. 102, page 22, in the order they are flown. Kept apart from src/data/signals.ts on purpose.
-FLOWN = {
-    "index.html": (
-        "B. I am taking in, or discharging, or carrying dangerous goods.",
-        "U. You are running into danger.",
-        "L. You should stop your vessel instantly.",
-        "K. I wish to communicate with you.",
-        "H. I have a pilot on board.",
-        "E. I am altering my course to starboard.",
-        "A. I have a diver down; keep well clear at slow speed.",
-        "D. Keep clear of me; I am maneuvering with difficulty.",
-    ),
-    "privacy/index.html": ("My vessel is “healthy” and I request free pratique.",),
-    "support/index.html": ("I require assistance.",),
-    "404.html": ("You are running into danger.",),
-}
-
 SITE = "https://bulkhead.studio/"
 AGENT_OS_PROMPT = "src/data/agent-os-prompt.txt"
 AGENT_OS_README = "https://raw.githubusercontent.com/Bulkhead-Studio/agent-os/main/README.md"
 SHARE_IMAGE_SIZE = (1200, 630)
-FIRST_LOAD_BUDGET = 70_000  # bytes, gzipped: home page HTML, its CSS and entry script, and the font
-ALL_SCRIPT_BUDGET = 35_000  # bytes, gzipped: every script, including what loads after the first screen
+FIRST_LOAD_BUDGET = 25_000  # bytes, gzipped: home page HTML, its CSS and script, and the font
+ALL_SCRIPT_BUDGET = 5_000  # bytes, gzipped: every script
 
 FORBIDDEN_THIRD_PARTY_RE = re.compile(
     r"fonts\.googleapis\.com|fonts\.gstatic\.com|googletagmanager\.com|google-analytics\.com|"
@@ -299,7 +283,7 @@ def share_image_errors(dist: Path, rel: str, html: str) -> list[str]:
 
 
 def wording_errors(root: Path, rel: str, html: str) -> list[str]:
-    """What a page says: the prompt only where it is offered, the flags verbatim, and no name it should not carry."""
+    """What a page says: the prompt only where it is offered, and no name it should not carry."""
     page, errors = PromptText(html), []
     if rel == AGENT_OS_ROUTE:
         source = root / AGENT_OS_PROMPT
@@ -307,12 +291,7 @@ def wording_errors(root: Path, rel: str, html: str) -> list[str]:
             errors.append(f"dist/{rel}: the prompt people copy differs from {AGENT_OS_PROMPT}")
     elif page.prompt:
         errors.append(f"dist/{rel}: carries the Agent OS prompt; hidden instructions for AI agents look like an attack")
-    text, at = " ".join(page.rest.split()), 0
-    for meaning in FLOWN.get(rel, ()):
-        at = text.find(meaning, at)
-        if at < 0:
-            errors.append(f"dist/{rel}: flag wording changed or out of order, expected {meaning!r}")
-            break
+    text = " ".join(page.rest.split())
     tech = FORBIDDEN_TECH_RE.search(text) if rel in STEALTH_PUBLIC_ROUTES else None
     if tech:
         errors.append(f"dist/{rel}: names a technology ({tech.group(0)}) -> keep studio pages free of them")
@@ -354,7 +333,7 @@ def budget_errors(dist: Path) -> list[str]:
     scripts = sum(zipped(p) for p in dist.rglob("*.js"))
     errors = []
     if first > FIRST_LOAD_BUDGET:
-        errors.append(f"dist/index.html: first load is {first:,} bytes gzipped, budget {FIRST_LOAD_BUDGET:,} -> load it after the first screen")
+        errors.append(f"dist/index.html: first load is {first:,} bytes gzipped, budget {FIRST_LOAD_BUDGET:,}")
     if scripts > ALL_SCRIPT_BUDGET:
         errors.append(f"dist: all scripts are {scripts:,} bytes gzipped, budget {ALL_SCRIPT_BUDGET:,}")
     return errors
@@ -422,6 +401,12 @@ def check_dist_invariants(root: Path) -> tuple[str, str]:
     if errors:
         return "fail", "; ".join(errors[:5])
     return "pass", f"dist/ verified ({len(html_files)} pages, 0 inline scripts/styles, 0 trackers, {len(RETIRED_PRIVACY_REDIRECTS)} edge redirects)"
+
+
+def check_drawing(root: Path) -> tuple[str, str]:
+    """The ship: no line ends in mid-air, nothing pokes out of its room, and she floats with any two rooms flooded."""
+    r = run_cmd(["node", str(root / "scripts" / "check-drawing.mjs")])
+    return ("pass" if r.returncode == 0 else "fail"), (r.stdout or r.stderr).strip()
 
 
 def check_live_edge(root: Path, base_url: str) -> tuple[str, str]:
@@ -512,13 +497,14 @@ def check_makefile_fail_closed(root: Path) -> tuple[str, str]:
 
 def selftest_controls(root: Path) -> tuple[str, str]:
     errors: list[str] = []
-    # 1. Verify bundled check-docs, check-private & check-dead-code negative controls
-    for name in ("check-docs.sh", "check-private.sh", "check-dead-code.sh"):
-        gate = root / "scripts" / name
-        if gate.is_file():
-            r = run_cmd(["bash", str(gate), "--self-test"])
-            if r.returncode != 0:
-                errors.append(f"{name} --self-test failed: {(r.stderr or r.stdout).strip()}")
+    # 1. Verify the negative controls of the other gates
+    gates = [root / "scripts" / name for name in ("check-docs.sh", "check-private.sh", "check-dead-code.sh", "check-drawing.mjs")]
+    gates = [gate for gate in gates if gate.is_file()]
+    with ThreadPoolExecutor() as pool:  # each works in its own temporary folder
+        runs = pool.map(lambda gate: run_cmd(["node" if gate.suffix == ".mjs" else "bash", str(gate), "--self-test"]), gates)
+    for gate, r in zip(gates, runs):
+        if r.returncode != 0:
+            errors.append(f"{gate.name} --self-test failed: {(r.stderr or r.stdout).strip()}")
     # 2. Verify syntax, Makefile, CSP, redirects & dist negative controls catch synthetic defects
     with tempfile.TemporaryDirectory() as td:
         p = Path(td)
@@ -560,12 +546,11 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         def page(body: str = "", head: str = share) -> str:
             return f"<!doctype html><html><head>{head}</head><body>{body}</body></html>"
 
-        flags = "<p>" + "</p><p>".join(FLOWN["index.html"]) + "</p>"
         for rel in REQUIRED_DIST_ROUTES:
             target = d / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             meta = '<meta name="robots" content="noindex, nofollow">' if rel in UNLISTED_PRIVACY_ROUTES else ""
-            body = prompt if rel == AGENT_OS_ROUTE else " ".join(FLOWN.get(rel, ("ok",)))
+            body = prompt if rel == AGENT_OS_ROUTE else "ok"
             target.write_text(page(body, share + meta), encoding="utf-8")
         (d / "card.png").write_bytes(png)
         (d / "_redirects").write_text(valid_redirects, encoding="utf-8")
@@ -574,17 +559,15 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             errors.append(f"check_dist_invariants rejected valid dist fixture: {detail_ok}")
         # Each defect alone must fail, and for its own reason.
         defects = (
-            ("index.html", "technology on the home page", page(flags + "Fast GPU inference"), "names a technology"),
-            ("index.html", "technology in a description", page(flags, share + '<meta name="description" content="Built in Rust">'), "names a technology"),
-            ("index.html", "the prompt hidden on the home page", page(flags + prompt), "carries the Agent OS prompt"),
-            ("index.html", "a reworded flag", page(flags.replace("vessel instantly", "ship now")), "flag wording changed"),
-            ("index.html", "flags out of order", page(flags.replace("U. You", "X. You") + "U. You are running into danger."), "flag wording changed"),
-            ("index.html", "an inline style attribute", page(flags + '<p style="color:red">x</p>'), "inline <style>"),
-            ("index.html", "a bloated first load", page(flags + os.urandom(80_000).hex()), "first load is"),
-            ("index.html", "a missing share image", page(flags, share.replace("card", "gone")), "missing or unreadable"),
-            ("index.html", "an SVG share image", page(flags, share.replace(".png", ".svg")), "must be PNG or JPEG"),
-            ("index.html", "a share image on localhost", page(flags, share.replace(SITE, "http://localhost:4321/")), "must be an address on"),
-            ("privacy/index.html", "a vendor on a studio page", page(FLOWN["privacy/index.html"][0] + "Works with Claude"), "names a vendor"),
+            ("index.html", "technology on the home page", page("Fast GPU inference"), "names a technology"),
+            ("index.html", "technology in a description", page("", share + '<meta name="description" content="Built in Rust">'), "names a technology"),
+            ("index.html", "the prompt hidden on the home page", page(prompt), "carries the Agent OS prompt"),
+            ("index.html", "an inline style attribute", page('<p style="color:red">x</p>'), "inline <style>"),
+            ("index.html", "a bloated first load", page(os.urandom(30_000).hex()), "first load is"),
+            ("index.html", "a missing share image", page("", share.replace("card", "gone")), "missing or unreadable"),
+            ("index.html", "an SVG share image", page("", share.replace(".png", ".svg")), "must be PNG or JPEG"),
+            ("index.html", "a share image on localhost", page("", share.replace(SITE, "http://localhost:4321/")), "must be an address on"),
+            ("privacy/index.html", "a vendor on a studio page", page("Works with Claude"), "names a vendor"),
             (AGENT_OS_ROUTE, "a changed prompt", page(prompt.replace("politely", "rudely")), "differs from"),
             (AGENT_OS_ROUTE, "a vendor outside the prompt", page(prompt + "For Codex"), "names a vendor"),
             (AGENT_OS_ROUTE, "a link to a vendor", page(prompt + '<a href="https://claude.ai">x</a>'), "names a vendor"),
@@ -596,23 +579,23 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             if status != "fail" or reason not in detail:
                 errors.append(f"check_dist_invariants missed {name}")
             (d / rel).write_text(good, encoding="utf-8")
-        big = f"/* {os.urandom(40_000).hex()} */"
+        big = f"/* {os.urandom(6_000).hex()} */"
         scripts = (
             ("bloated scripts", {"late.js": big}, "", "all scripts are"),
-            ("a heavy script pulled in by the first one", {"first.js": 'import{a}from"./late.js";', "late.js": big * 2}, '<script src="/first.js"></script>', "first load is"),
+            ("a heavy script pulled in by the first one", {"first.js": 'import{a}from"./late.js";', "late.js": f"/* {os.urandom(30_000).hex()} */"}, '<script src="/first.js"></script>', "first load is"),
             ("a vendor named in a script", {"late.js": 'say("Paste it into Claude Code.")'}, "", "names a vendor"),
         )
         for name, files, tag, reason in scripts:
             for file, code in files.items():
                 (d / file).write_text(code, encoding="utf-8")
-            (d / "index.html").write_text(page(flags + tag), encoding="utf-8")
+            (d / "index.html").write_text(page(tag), encoding="utf-8")
             status, detail = check_dist_invariants(p)
             if status != "fail" or reason not in detail:
                 errors.append(f"check_dist_invariants missed {name}")
             for file in files:
                 (d / file).unlink()
         (d / "late.js").write_text('say("Ask Claude <politely>.")', encoding="utf-8")
-        (d / "support/index.html").write_text(page("I require assistance. Expect a swift reply; rust never sleeps."), encoding="utf-8")
+        (d / "support/index.html").write_text(page("Expect a swift reply; rust never sleeps."), encoding="utf-8")
         status, detail = check_dist_invariants(p)
         if status != "pass":
             errors.append(f"check_dist_invariants rejected the prompt in a script or ordinary words: {detail}")
@@ -633,7 +616,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         st_stealth, _ = check_dist_invariants(p)
         if st_stealth != "fail":
             errors.append("check_dist_invariants missed project name leak on stealth homepage")
-        (d / "index.html").write_text(page(flags), encoding="utf-8")
+        (d / "index.html").write_text(page(), encoding="utf-8")
         stale = d / "tare" / "privacy" / "index.html"
         stale.parent.mkdir(parents=True, exist_ok=True)
         stale.write_text("<!doctype html><body>stale</body>", encoding="utf-8")
@@ -642,7 +625,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             errors.append("check_dist_invariants missed stale retired privacy HTML route")
     if errors:
         return "fail", "; ".join(errors)
-    return "pass", "self-tests ok (docs, private, dead-code, syntax, makefile, csp, redirects, dist negative controls)"
+    return "pass", "self-tests ok (docs, private, dead-code, drawing, syntax, makefile, csp, redirects, dist negative controls)"
 
 
 def main() -> int:
@@ -661,6 +644,7 @@ def main() -> int:
         ("check-private", check_private),
         ("check-dead-code", check_dead_code),
         ("cloudflare-csp", check_cloudflare_csp),
+        ("drawing", check_drawing),
         ("dist-invariants", check_dist_invariants),
         ("makefile-fail-closed", check_makefile_fail_closed),
     ]

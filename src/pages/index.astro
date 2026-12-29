@@ -1,10 +1,23 @@
 ---
-/** Home: BULKHEAD as signal flags, then welded, then holding back water. All of it is Trip.astro. */
-import Trip from '../components/Trip.astro';
-import { PAGES } from '../data/pages.js';
+/** Home: a small ship, cut open. Names no project and no technology. */
+import Ship from '../components/Ship.astro';
+import { STUDIO } from '../data/vessels';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/home.css';
 ---
 
-<BaseLayout {...PAGES.home}>
-  <Trip view="home" />
+<BaseLayout title="Bulkhead Studio" description="A small studio for open source software." path="/">
+  <main class="home">
+    <h1>Bulkhead Studio</h1>
+    <p class="about">A small studio for open source software.</p>
+    <nav aria-label="Links">
+      <a href={STUDIO.orgUrl}>Source</a>
+      <a href="/agent-os">For your agent</a>
+      <a href={`mailto:${STUDIO.supportEmail}`}>Say hello</a>
+    </nav>
+    <Ship />
+    <p class="hint" aria-live="polite"></p>
+  </main>
 </BaseLayout>
+
+<script src="../scripts/ship.js"></script>

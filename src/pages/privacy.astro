@@ -1,15 +1,15 @@
 ---
 /** Studio-wide privacy policy. Names no app and no technology. */
 import { STUDIO } from '../data/vessels';
-import FlagLayout from '../layouts/FlagLayout.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 ---
 
-<FlagLayout
+<PaperLayout
   title="Privacy, Bulkhead Studio"
   description="Bulkhead Studio collects no personal data: no third-party analytics, no ad code, and no servers behind its apps."
   path="/privacy"
   heading="Privacy"
-  flag="Q"
+  adrift="barrel"
 >
   <p class="lead">
     Bulkhead Studio collects no personal data. Our apps contain no third-party analytics and no ad code, and we run no servers
@@ -36,4 +36,4 @@ import FlagLayout from '../layouts/FlagLayout.astro';
       <a href={STUDIO.securityUrl} target="_blank" rel="noopener noreferrer">GitHub</a>.
     </dd>
   </dl>
-</FlagLayout>
+</PaperLayout>

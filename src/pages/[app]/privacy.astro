@@ -1,7 +1,7 @@
 ---
 /** One app's App Store privacy policy: static, script-free and noindex. The words live in data/vessels.ts. */
 import { STUDIO, UNLISTED_APP_PRIVACY, type UnlistedAppPrivacy } from '../../data/vessels';
-import FlagLayout from '../../layouts/FlagLayout.astro';
+import PaperLayout from '../../layouts/PaperLayout.astro';
 
 export function getStaticPaths() {
   return UNLISTED_APP_PRIVACY.map((app) => ({ params: { app: app.slug }, props: { app } }));
@@ -14,12 +14,12 @@ interface Props {
 const { app } = Astro.props;
 ---
 
-<FlagLayout
+<PaperLayout
   title={`${app.name} Privacy Policy, Bulkhead Studio`}
   description={`App Store privacy policy for ${app.name} by Bulkhead Studio: ${app.appStoreLabel}. ${app.networkPosture}.`}
   path={`/${app.slug}/privacy`}
   heading={`${app.name} privacy policy`}
-  flag="Q"
+  adrift="barrel"
   noindex
 >
   <p class="lead">{app.summary}</p>
@@ -44,4 +44,4 @@ const { app } = Astro.props;
       the <a href="/privacy">studio-wide privacy policy</a>.
     </dd>
   </dl>
-</FlagLayout>
+</PaperLayout>

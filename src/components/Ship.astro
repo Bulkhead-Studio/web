@@ -1,0 +1,26 @@
+---
+/** The ship at rest, complete without script. scripts/ship.js floods it. */
+import { FLOORS, FURNITURE, HANGS, HULL, ON_DECK, roomShape, STERN_GEAR, THINGS, WALLS } from '../data/drawing.js';
+import { HANGING, LOOSE, ROOMS, WATER } from '../data/hull.js';
+---
+
+<svg class="ship" viewBox="-320 -110 640 220" role="group" aria-label="A small ship, cut open to show its six rooms">
+  <clipPath id="hull"><path d={HULL} /></clipPath>
+  <path class="water sea" d={`M-1300 ${WATER}H1300V1400H-1300Z`} />
+  <path class="line surface" d={`M-1300 ${WATER}H1300`} />
+  <g class="vessel">
+    {STERN_GEAR.map(({ d }) => <path class="line paper" d={d} />)}
+    {ON_DECK.map(({ d, soft, slim }) => <path class:list={['line', 'paper', { soft, slim }]} d={d} />)}
+    <path class="paper" d={HULL} />
+    <g clip-path="url(#hull)">
+      {ROOMS.map(() => <g class="flood"><path class="water" /><path class="line" /></g>)}
+    </g>
+    {FURNITURE.flat().map(({ d }) => <path class="line soft" d={d} />)}
+    {HANGING.map(({ thing }) => <g class="hanging"><path class:list={['line', { paper: HANGS[thing].paper, soft: HANGS[thing].soft }]} d={HANGS[thing].d} /></g>)}
+    {LOOSE.map(({ thing, x, y }) => <g class="loose" transform={`translate(${x} ${y})`}><path class="line paper" d={THINGS[thing].d} /></g>)}
+    <path class="line" d={FLOORS} />
+    <path class="line wall" d={WALLS} />
+    <path class="line" d={HULL} />
+    {ROOMS.map((room) => <path class="room" d={roomShape(room)} clip-path="url(#hull)" />)}
+  </g>
+</svg>

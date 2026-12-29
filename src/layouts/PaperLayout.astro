@@ -1,0 +1,41 @@
+---
+/**
+ * The plain pages: Privacy, Support, 404, Agent OS and app privacy policies. Words on paper, and at the foot of the page the
+ * same sea, with one of the ship's loose things adrift on it.
+ * INVARIANT: this layout ships no script.
+ */
+import { THINGS } from '../data/drawing.js';
+import { LOOSE } from '../data/hull.js';
+import BaseLayout from './BaseLayout.astro';
+import '../styles/paper.css';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  heading: string;
+  adrift: keyof typeof THINGS;
+  image?: { src: string; alt: string };
+  noindex?: boolean;
+}
+
+const { title, description, path, heading, adrift, image, noindex } = Astro.props;
+const draught = LOOSE.find(({ thing }) => thing === adrift)!.draught;
+const LINKS = [['/privacy', 'Privacy'], ['/support', 'Support']] as const;
+---
+
+<BaseLayout title={title} description={description} path={path} image={image} noindex={noindex}>
+  <div class="paper-page">
+    <header><a href="/">Bulkhead Studio</a></header>
+    <main>
+      <h1>{heading}</h1>
+      <slot />
+    </main>
+    <footer>
+      <svg class="adrift" viewBox="-12 -20 24 24" aria-hidden="true"><g><path class="line paper" d={THINGS[adrift].d} transform={`translate(0 ${draught})`} /></g><path class="water" d="M-12 0H12V20H-12Z" /></svg>
+      <nav aria-label="Site">
+        {LINKS.map(([href, label]) => <a href={href} aria-current={path === href ? 'page' : undefined}>{label}</a>)}
+      </nav>
+    </footer>
+  </div>
+</BaseLayout>

@@ -4,7 +4,7 @@
  * INVARIANT: one self-hosted font, preloaded; no third-party request, inline script or inline style (the CSP forbids them).
  * INVARIANT: share images are PNG or JPEG. X does not support SVG cards.
  */
-import archivo from '../assets/archivo.woff2?url';
+import lettering from '../assets/lettering.woff2?url';
 import '../styles/base.css';
 import { STUDIO } from '../data/vessels';
 
@@ -13,7 +13,6 @@ interface Props {
   description: string;
   path: string;
   image?: { src: string; alt: string };
-  themeColor?: string;
   noindex?: boolean;
 }
 
@@ -21,8 +20,7 @@ const {
   title,
   description,
   path,
-  image = { src: '/og/home.jpg', alt: 'BULKHEAD: four letters glowing in fresh weld, four still flying as signal flags.' },
-  themeColor = '#0b0b0d',
+  image = { src: '/og/home.jpg', alt: 'A small ship in thin lines, cut open to show its six rooms.' },
   noindex = false,
 } = Astro.props;
 
@@ -38,9 +36,9 @@ const imageUrl = new URL(image.src, STUDIO.domain).toString();
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="theme-color" content={themeColor} />
+    <meta name="theme-color" content="#e4eae6" />
     <link rel="canonical" href={url} />
-    <link rel="preload" href={archivo} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={lettering} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />

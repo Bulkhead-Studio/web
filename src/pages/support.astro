@@ -1,15 +1,15 @@
 ---
 /** Support. Names no app and no technology. */
 import { STUDIO } from '../data/vessels';
-import FlagLayout from '../layouts/FlagLayout.astro';
+import PaperLayout from '../layouts/PaperLayout.astro';
 ---
 
-<FlagLayout
+<PaperLayout
   title="Support, Bulkhead Studio"
   description="Help with anything from Bulkhead Studio: write to support@bulkhead.studio or open an issue on GitHub."
   path="/support"
   heading="Support"
-  flag="V"
+  adrift="ring"
 >
   <p class="lead">Something broken, or a question? Write to us, or open an issue.</p>
   <dl>
@@ -26,4 +26,4 @@ import FlagLayout from '../layouts/FlagLayout.astro';
       <a href={STUDIO.securityUrl} target="_blank" rel="noopener noreferrer">GitHub Security Advisories</a>.
     </dd>
   </dl>
-</FlagLayout>
+</PaperLayout>

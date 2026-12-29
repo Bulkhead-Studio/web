@@ -1,21 +1,20 @@
 /*
- * One typeface, five colours. Archivo carries its weight (100 to 900) and width (62 to 125) axes in one 43 KB file, cut down to
- * printable ASCII and a few marks by scripts/build-type.py. The colours are the bunting of the International Code of Signals.
+ * One typeface, four colours. The lettering has one weight, like a drafting template; scripts/build-type.py cuts it down.
+ * Lines come in two weights: --line for the ship, --thin for what is in and on it.
  */
 @font-face {
-  font-family: 'Archivo';
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
+  font-family: 'Bulkhead Lettering';
   font-display: swap;
-  src: url('../assets/archivo.woff2') format('woff2');
+  src: url('../assets/lettering.woff2') format('woff2');
 }
 
 :root {
-  --red: #ce2029;
-  --white: #f4f1ea;
-  --yellow: #f5c400;
-  --blue: #12409b;
-  --black: #0b0b0d;
+  --ink: #1c3a38;
+  --soft: #56716e;
+  --paper: #e4eae6;
+  --water: #b9d2cd;
+  --line: 1.5px;
+  --thin: 1.1px;
 }
 
 *,
@@ -27,22 +26,61 @@
 }
 
 html {
+  background: var(--paper);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
-  font-family: Archivo, 'Helvetica Neue', Arial, sans-serif;
+  font: 17px/1.5 'Bulkhead Lettering', 'Avenir Next', 'Segoe UI', sans-serif;
+  font-synthesis: none;
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Read aloud, never seen. */
-.vh {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: var(--line);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.soft {
+  stroke: var(--soft);
+  stroke-width: var(--thin);
+}
+
+.slim {
+  stroke-width: var(--thin);
+}
+
+.wall {
+  stroke-linecap: butt;
+  stroke-width: calc(var(--line) * 1.5);
+}
+
+path.paper {
+  fill: var(--paper);
+}
+
+.water {
+  fill: var(--water);
 }

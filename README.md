@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/bulkhead-web-banner.svg" width="820" alt="BULKHEAD spelled in eight maritime signal flags" />
+  <img src="assets/bulkhead-web-banner.svg" width="820" alt="A small ship in thin lines, cut open to show its six rooms" />
 </p>
 
 <p align="center">
@@ -11,7 +11,7 @@
 
 ---
 
-**[`bulkhead.studio`](https://bulkhead.studio)** spells its name in maritime signal flags, welds it onto a steel plate as you scroll, then lets you slosh water against it. One static document, no trackers, and nothing on it says what it is made of.
+**[`bulkhead.studio`](https://bulkhead.studio)** is a small ship, cut open. Click a room and it floods; the others stay dry, because that is what bulkheads are for. One static page, no trackers, and nothing on it says what it is made of.
 
 ## Start here
 
@@ -20,7 +20,8 @@
 | Agent instructions & verification gates | [`AGENTS.md`](AGENTS.md) |
 | Architectural decisions & rejected options | [`DECISIONS.md`](DECISIONS.md) |
 | Trust boundaries & security policy | [`SECURITY.md`](SECURITY.md) |
-| The scroll, and what happens when | [`src/scripts/trip.js`](src/scripts/trip.js) |
-| Flags · steel · water | [`signals.js`](src/scripts/signals.js) · [`weld.js`](src/scripts/weld.js) · [`water.js`](src/scripts/water.js) |
+| Every line of the ship | [`src/data/drawing.js`](src/data/drawing.js) |
+| How she floats · what a click does | [`afloat.js`](src/scripts/afloat.js) · [`ship.js`](src/scripts/ship.js) |
+| No loose lines, nothing out of place | [`scripts/check-drawing.mjs`](scripts/check-drawing.mjs) |
 | Canonical studio icon (SVG) | [`assets/bulkhead-icon.svg`](assets/bulkhead-icon.svg) |
 | Executable invariants & negative controls | [`scripts/check-invariants.py`](scripts/check-invariants.py) |

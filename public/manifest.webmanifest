@@ -1,11 +1,11 @@
 {
   "name": "Bulkhead Studio",
   "short_name": "Bulkhead",
-  "description": "Bulkhead Studio makes things.",
+  "description": "A small studio for open source software.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0b0b0d",
-  "theme_color": "#0b0b0d",
+  "background_color": "#e4eae6",
+  "theme_color": "#e4eae6",
   "icons": [
     {
       "src": "/favicon.svg",

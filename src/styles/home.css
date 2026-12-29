@@ -1,0 +1,105 @@
+/*
+ * One screen: the sea at two thirds of its height, and the ship on it. All sizes are here, so the page is whole without script.
+ * The drawing is 640 by 220 units with the waterline 152 down; it spills over its box, so the sea reaches every edge.
+ */
+.home {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 340px;
+  overflow: hidden;
+  padding: 24px 28px;
+}
+
+.home h1 {
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.15;
+  margin-bottom: 6px;
+}
+
+.home h1,
+.about {
+  width: fit-content;
+}
+
+.home nav {
+  position: absolute;
+  z-index: 1;
+  top: 27px;
+  right: 28px;
+  display: flex;
+  gap: 24px;
+}
+
+.ship {
+  position: absolute;
+  left: 50%;
+  top: 66%;
+  width: min(100% - 40px, 146vh, 1080px);
+  aspect-ratio: 640 / 220;
+  overflow: visible;
+  translate: -50% calc(-100% * 152 / 220);
+}
+
+.room {
+  fill: transparent;
+  outline: none;
+}
+
+.ready .room {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .ready .room:hover {
+    fill: rgb(28 58 56 / 0.06);
+  }
+}
+
+.room:focus-visible {
+  outline: none;
+  fill: rgb(28 58 56 / 0.1);
+  stroke: var(--ink);
+  stroke-width: 5px;
+  vector-effect: non-scaling-stroke;
+}
+
+.hint {
+  position: absolute;
+  left: 28px;
+  bottom: 20px;
+}
+
+@media (max-width: 640px) {
+  :root {
+    --line: 1.2px;
+    --thin: 0.8px;
+  }
+
+  .home {
+    padding: 20px;
+  }
+
+  .home nav {
+    top: auto;
+    right: auto;
+    left: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+
+  .ship {
+    top: 60%;
+    width: calc(100% - 16px);
+  }
+
+  .loose .line {
+    stroke-width: var(--thin);
+  }
+
+  .hint {
+    left: 20px;
+    bottom: calc(56px + env(safe-area-inset-bottom));
+  }
+}

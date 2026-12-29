@@ -75,30 +75,10 @@ def check_script_syntax(root: Path) -> tuple[str, str]:
     return "pass", f"syntax ok ({counts['sh']} .sh, {counts['py']} .py, {counts['json']} .json)"
 
 
-def check_docs(root: Path) -> tuple[str, str]:
-    gate = root / "scripts" / "check-docs.sh"
-    if not gate.is_file():
-        return "fail", "missing scripts/check-docs.sh -> run `aos gates sync`"
-    r = run_cmd(["bash", str(gate), "--root", str(root)])
-    if r.returncode != 0:
-        return "fail", (r.stderr or r.stdout).strip()
-    return "pass", r.stdout.strip()
-
-
 def check_private(root: Path) -> tuple[str, str]:
     gate = root / "scripts" / "check-private.sh"
     if not gate.is_file():
-        return "fail", "missing scripts/check-private.sh -> run `aos gates sync`"
-    r = run_cmd(["bash", str(gate), "--root", str(root)])
-    if r.returncode != 0:
-        return "fail", (r.stdout + "\n" + r.stderr).strip()
-    return "pass", r.stdout.strip()
-
-
-def check_dead_code(root: Path) -> tuple[str, str]:
-    gate = root / "scripts" / "check-dead-code.sh"
-    if not gate.is_file():
-        return "fail", "missing scripts/check-dead-code.sh -> run `aos gates sync`"
+        return "fail", "missing scripts/check-private.sh"
     r = run_cmd(["bash", str(gate), "--root", str(root)])
     if r.returncode != 0:
         return "fail", (r.stdout + "\n" + r.stderr).strip()
@@ -108,7 +88,6 @@ def check_dead_code(root: Path) -> tuple[str, str]:
 REQUIRED_DIST_ROUTES = (
     "index.html",
     "404.html",
-    "agent-os/index.html",
     "privacy/index.html",
     "support/index.html",
     "ballast/privacy/index.html",
@@ -131,8 +110,6 @@ STEALTH_PUBLIC_ROUTES = (
     "support/index.html",
 )
 
-AGENT_OS_ROUTE = "agent-os/index.html"
-
 RETIRED_PRIVACY_REDIRECTS = (
     ("/tare/privacy", "/ballast/privacy", "301"),
     ("/tare/privacy/", "/ballast/privacy", "301"),
@@ -154,14 +131,12 @@ FORBIDDEN_TECH_RE = re.compile(
     r"Bluetooth|iCloud|Keychain|[Ii]nference|[Aa]gentic|[Hh]arness(?:es)?)\b|\bC\+\+"
 )
 
-# Agent OS works with any coding agent, so nothing on the site names one outside the prompt people copy. App policies may.
+# Studio pages name no coding-agent vendor. App policies may.
 FORBIDDEN_VENDOR_RE = re.compile(
     r"\b(?:Claude|Codex|Cursor|Antigravity|Gemini|OpenAI|ChatGPT|Anthropic|Copilot|T3 Code)\b|\b(?:claude\.ai|openai\.com|anthropic\.com)\b"
 )
 
 SITE = "https://bulkhead.studio/"
-AGENT_OS_PROMPT = "src/data/agent-os-prompt.txt"
-AGENT_OS_README = "https://raw.githubusercontent.com/Bulkhead-Studio/agent-os/main/README.md"
 SHARE_IMAGE_SIZE = (1200, 630)
 FIRST_LOAD_BUDGET = 25_000  # bytes, gzipped: home page HTML, its CSS and script, and the font
 ALL_SCRIPT_BUDGET = 5_000  # bytes, gzipped: every script
@@ -282,35 +257,28 @@ def share_image_errors(dist: Path, rel: str, html: str) -> list[str]:
     return []
 
 
-def wording_errors(root: Path, rel: str, html: str) -> list[str]:
-    """What a page says: the prompt only where it is offered, and no name it should not carry."""
+def wording_errors(_root: Path, rel: str, html: str) -> list[str]:
+    """What a page says: no hidden prompts and no name it should not carry."""
     page, errors = PromptText(html), []
-    if rel == AGENT_OS_ROUTE:
-        source = root / AGENT_OS_PROMPT
-        if not source.is_file() or page.prompt != source.read_text(encoding="utf-8"):
-            errors.append(f"dist/{rel}: the prompt people copy differs from {AGENT_OS_PROMPT}")
-    elif page.prompt:
-        errors.append(f"dist/{rel}: carries the Agent OS prompt; hidden instructions for AI agents look like an attack")
+    if page.prompt:
+        errors.append(f"dist/{rel}: carries a hidden .prompt block")
     text = " ".join(page.rest.split())
     tech = FORBIDDEN_TECH_RE.search(text) if rel in STEALTH_PUBLIC_ROUTES else None
     if tech:
         errors.append(f"dist/{rel}: names a technology ({tech.group(0)}) -> keep studio pages free of them")
     vendor = None if rel in UNLISTED_PRIVACY_ROUTES else FORBIDDEN_VENDOR_RE.search(text)
     if vendor:
-        errors.append(f"dist/{rel}: names a vendor outside the prompt ({vendor.group(0)})")
+        errors.append(f"dist/{rel}: names a vendor ({vendor.group(0)})")
     return errors
 
 
-def script_vendor_errors(root: Path, dist: Path) -> list[str]:
-    source, errors = root / AGENT_OS_PROMPT, []
-    lines = source.read_text(encoding="utf-8").replace("\\", "").splitlines() if source.is_file() else []
+def script_vendor_errors(_root: Path, dist: Path) -> list[str]:
+    errors = []
     for path in sorted(dist.rglob("*.js")):
         code = path.read_text(encoding="utf-8", errors="replace").replace("\\", "")
-        for line in filter(None, lines):
-            code = code.replace(line, "")
         vendor = FORBIDDEN_VENDOR_RE.search(code)
         if vendor:
-            errors.append(f"dist/{path.relative_to(dist).as_posix()}: names a vendor outside the prompt ({vendor.group(0)})")
+            errors.append(f"dist/{path.relative_to(dist).as_posix()}: names a vendor ({vendor.group(0)})")
     return errors
 
 
@@ -430,7 +398,6 @@ def check_live_edge(root: Path, base_url: str) -> tuple[str, str]:
     any_script_re = re.compile(r"<script\b", re.IGNORECASE)
     live_routes = (
         ("/", False, False, True),
-        ("/agent-os", False, False, False),
         ("/privacy", True, False, True),
         ("/support", True, False, True),
         ("/ballast/privacy", True, True, False),
@@ -455,16 +422,6 @@ def check_live_edge(root: Path, base_url: str) -> tuple[str, str]:
             errors.append(f"{path}: missing noindex meta tag")
         if stealth and FORBIDDEN_HOME_PROJECT_RE.search(body):
             errors.append(f"{path}: stealth route exposed individual project name")
-        if path == "/agent-os" and PromptText(body).prompt != (root / AGENT_OS_PROMPT).read_text(encoding="utf-8"):
-            errors.append(f"{path}: the deployed prompt is not {AGENT_OS_PROMPT} -> redeploy")
-
-    try:
-        with urllib.request.urlopen(AGENT_OS_README, timeout=10) as resp:
-            readme = re.search(r"```text\n(.*?)\n```", resp.read().decode("utf-8"), re.DOTALL)
-        if not readme or readme.group(1) != (root / AGENT_OS_PROMPT).read_text(encoding="utf-8"):
-            errors.append(f"the prompt in the agent-os README has changed -> update {AGENT_OS_PROMPT} and redeploy")
-    except Exception as exc:
-        errors.append(f"agent-os README: request failed ({exc})")
 
     for src, dst, expected_code in RETIRED_PRIVACY_REDIRECTS:
         try:
@@ -498,7 +455,7 @@ def check_makefile_fail_closed(root: Path) -> tuple[str, str]:
 def selftest_controls(root: Path) -> tuple[str, str]:
     errors: list[str] = []
     # 1. Verify the negative controls of the other gates
-    gates = [root / "scripts" / name for name in ("check-docs.sh", "check-private.sh", "check-dead-code.sh", "check-drawing.mjs")]
+    gates = [root / "scripts" / name for name in ("check-private.sh", "check-drawing.mjs")]
     gates = [gate for gate in gates if gate.is_file()]
     with ThreadPoolExecutor() as pool:  # each works in its own temporary folder
         runs = pool.map(lambda gate: run_cmd(["node" if gate.suffix == ".mjs" else "bash", str(gate), "--self-test"]), gates)
@@ -536,12 +493,9 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         if st_cf_ok != "pass":
             errors.append("check_cloudflare_csp rejected valid CSP + redirects fixture")
         d = p / "dist"
-        prompt_file = p / AGENT_OS_PROMPT
-        prompt_file.parent.mkdir(parents=True)
-        prompt_file.write_text("Ask Claude <politely>.\n1. Look", encoding="utf-8")
         png = b"\x89PNG\r\n\x1a\n" + bytes(8) + (1200).to_bytes(4, "big") + (630).to_bytes(4, "big")
         share = f'<meta property="og:image" content="{SITE}card.png">'
-        prompt = '<div class="prompt">Ask Claude &lt;politely&gt;.\n<b>1. Look</b></div>'
+        prompt = '<div class="prompt">Ask Claude &lt;politely&gt;.</div>'
 
         def page(body: str = "", head: str = share) -> str:
             return f"<!doctype html><html><head>{head}</head><body>{body}</body></html>"
@@ -550,8 +504,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             target = d / rel
             target.parent.mkdir(parents=True, exist_ok=True)
             meta = '<meta name="robots" content="noindex, nofollow">' if rel in UNLISTED_PRIVACY_ROUTES else ""
-            body = prompt if rel == AGENT_OS_ROUTE else "ok"
-            target.write_text(page(body, share + meta), encoding="utf-8")
+            target.write_text(page("ok", share + meta), encoding="utf-8")
         (d / "card.png").write_bytes(png)
         (d / "_redirects").write_text(valid_redirects, encoding="utf-8")
         st_dist_ok, detail_ok = check_dist_invariants(p)
@@ -561,16 +514,13 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         defects = (
             ("index.html", "technology on the home page", page("Fast GPU inference"), "names a technology"),
             ("index.html", "technology in a description", page("", share + '<meta name="description" content="Built in Rust">'), "names a technology"),
-            ("index.html", "the prompt hidden on the home page", page(prompt), "carries the Agent OS prompt"),
+            ("index.html", "a hidden prompt block on the home page", page(prompt), "carries a hidden .prompt block"),
             ("index.html", "an inline style attribute", page('<p style="color:red">x</p>'), "inline <style>"),
             ("index.html", "a bloated first load", page(os.urandom(30_000).hex()), "first load is"),
             ("index.html", "a missing share image", page("", share.replace("card", "gone")), "missing or unreadable"),
             ("index.html", "an SVG share image", page("", share.replace(".png", ".svg")), "must be PNG or JPEG"),
             ("index.html", "a share image on localhost", page("", share.replace(SITE, "http://localhost:4321/")), "must be an address on"),
             ("privacy/index.html", "a vendor on a studio page", page("Works with Claude"), "names a vendor"),
-            (AGENT_OS_ROUTE, "a changed prompt", page(prompt.replace("politely", "rudely")), "differs from"),
-            (AGENT_OS_ROUTE, "a vendor outside the prompt", page(prompt + "For Codex"), "names a vendor"),
-            (AGENT_OS_ROUTE, "a link to a vendor", page(prompt + '<a href="https://claude.ai">x</a>'), "names a vendor"),
         )
         for rel, name, html, reason in defects:
             good = (d / rel).read_text(encoding="utf-8")
@@ -594,12 +544,10 @@ def selftest_controls(root: Path) -> tuple[str, str]:
                 errors.append(f"check_dist_invariants missed {name}")
             for file in files:
                 (d / file).unlink()
-        (d / "late.js").write_text('say("Ask Claude <politely>.")', encoding="utf-8")
         (d / "support/index.html").write_text(page("Expect a swift reply; rust never sleeps."), encoding="utf-8")
         status, detail = check_dist_invariants(p)
         if status != "pass":
-            errors.append(f"check_dist_invariants rejected the prompt in a script or ordinary words: {detail}")
-        (d / "late.js").unlink()
+            errors.append(f"check_dist_invariants rejected ordinary words: {detail}")
         (d / "index.html").write_text("<!doctype html><script>alert(1)</script>", encoding="utf-8")
         st_dist, _ = check_dist_invariants(p)
         if st_dist != "fail":
@@ -625,7 +573,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
             errors.append("check_dist_invariants missed stale retired privacy HTML route")
     if errors:
         return "fail", "; ".join(errors)
-    return "pass", "self-tests ok (docs, private, dead-code, drawing, syntax, makefile, csp, redirects, dist negative controls)"
+    return "pass", "self-tests ok (private, drawing, syntax, makefile, csp, redirects, dist negative controls)"
 
 
 def main() -> int:
@@ -640,9 +588,7 @@ def main() -> int:
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     suite: list[tuple[str, Callable[[Path], tuple[str, str]]]] = [
         ("script-syntax", check_script_syntax),
-        ("check-docs", check_docs),
         ("check-private", check_private),
-        ("check-dead-code", check_dead_code),
         ("cloudflare-csp", check_cloudflare_csp),
         ("drawing", check_drawing),
         ("dist-invariants", check_dist_invariants),

@@ -29,8 +29,6 @@ export const STUDIO = {
   supportEmail: 'support@bulkhead.studio',
 } as const;
 
-export const AGENT_OS_URL = 'https://github.com/Bulkhead-Studio/agent-os';
-
 export const UNLISTED_APP_PRIVACY: readonly UnlistedAppPrivacy[] = [
   {
     slug: 'ballast',

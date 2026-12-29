@@ -1,0 +1,37 @@
+---
+/** Scope this policy to the personal connection, separate from the studio's apps. */
+import { STUDIO } from '../../data/vessels';
+import PaperLayout from '../../layouts/PaperLayout.astro';
+---
+
+<PaperLayout
+  title="rclone privacy, Bulkhead Studio"
+  description="How my personal rclone connection uses and stores Google Drive data."
+  path="/rclone/privacy"
+  heading="rclone privacy"
+  adrift="barrel"
+  noindex
+>
+  <p class="lead">This policy covers <a href="/rclone">my personal rclone connection</a> to Google Drive.</p>
+  <dl>
+    <dt>Access and use</dt>
+    <dd>
+      With my permission, rclone reads file contents, names, identifiers and modification dates to display folders
+      and transfer changes between my computer and Google Drive.
+    </dd>
+    <dt>Storage and sharing</dt>
+    <dd>
+      My computer stores credentials in a file restricted to my account and caches files and metadata on disk.
+      Apps with access to the mounted folder can read or change files. This website receives no Drive data or credentials.
+      I do not sell Google user data or use it for advertising.
+    </dd>
+    <dt>Retention and removal</dt>
+    <dd>
+      rclone clears cached files as they age or space runs low. I can stop the mount,
+      <a href="https://myaccount.google.com/connections">revoke access in my Google Account</a>
+      and remove the local credentials and cache. Revoking access leaves downloaded copies and files in Drive intact.
+    </dd>
+    <dt>Questions</dt>
+    <dd><a href={`mailto:${STUDIO.supportEmail}`}>{STUDIO.supportEmail}</a></dd>
+  </dl>
+</PaperLayout>

@@ -112,6 +112,8 @@ REQUIRED_DIST_ROUTES = (
     "privacy/index.html",
     "support/index.html",
     "ballast/privacy/index.html",
+    "rclone/index.html",
+    "rclone/privacy/index.html",
 )
 
 ZERO_JS_ROUTES = (
@@ -119,10 +121,14 @@ ZERO_JS_ROUTES = (
     "privacy/index.html",
     "support/index.html",
     "ballast/privacy/index.html",
+    "rclone/index.html",
+    "rclone/privacy/index.html",
 )
 
-UNLISTED_PRIVACY_ROUTES = (
+UNLISTED_ROUTES = (
     "ballast/privacy/index.html",
+    "rclone/index.html",
+    "rclone/privacy/index.html",
 )
 
 STEALTH_PUBLIC_ROUTES = (
@@ -143,7 +149,7 @@ RETIRED_PRIVACY_REDIRECTS = (
 )
 
 FORBIDDEN_HOME_PROJECT_RE = re.compile(
-    r"\b(?:ballast|tare|knurl|gram|messanen|telegraph|quack|agent os)\b",
+    r"\b(?:rclone|ballast|tare|knurl|gram|messanen|telegraph|quack|agent os)\b",
     re.IGNORECASE,
 )
 
@@ -295,7 +301,7 @@ def wording_errors(root: Path, rel: str, html: str) -> list[str]:
     tech = FORBIDDEN_TECH_RE.search(text) if rel in STEALTH_PUBLIC_ROUTES else None
     if tech:
         errors.append(f"dist/{rel}: names a technology ({tech.group(0)}) -> keep studio pages free of them")
-    vendor = None if rel in UNLISTED_PRIVACY_ROUTES else FORBIDDEN_VENDOR_RE.search(text)
+    vendor = None if rel in UNLISTED_ROUTES else FORBIDDEN_VENDOR_RE.search(text)
     if vendor:
         errors.append(f"dist/{rel}: names a vendor outside the prompt ({vendor.group(0)})")
     return errors
@@ -379,8 +385,8 @@ def check_dist_invariants(root: Path) -> tuple[str, str]:
             errors.append(f"dist/{rel}: inline <style> breaks strict CSP style-src 'self'")
         if rel in ZERO_JS_ROUTES and any_script_re.search(txt):
             errors.append(f"dist/{rel}: utility route must ship 0 B JS")
-        if rel in UNLISTED_PRIVACY_ROUTES and 'name="robots" content="noindex, nofollow"' not in txt:
-            errors.append(f"dist/{rel}: unlisted App Store privacy route missing noindex meta tag")
+        if rel in UNLISTED_ROUTES and 'name="robots" content="noindex, nofollow"' not in txt:
+            errors.append(f"dist/{rel}: unlisted route missing noindex meta tag")
         if rel in STEALTH_PUBLIC_ROUTES and FORBIDDEN_HOME_PROJECT_RE.search(txt):
             errors.append(f"dist/{rel}: public studio route must not expose individual project names")
         errors += wording_errors(root, rel, txt)
@@ -434,6 +440,8 @@ def check_live_edge(root: Path, base_url: str) -> tuple[str, str]:
         ("/privacy", True, False, True),
         ("/support", True, False, True),
         ("/ballast/privacy", True, True, False),
+        ("/rclone", True, True, False),
+        ("/rclone/privacy", True, True, False),
     )
     for path, zero_js, unlisted, stealth in live_routes:
         try:
@@ -549,7 +557,7 @@ def selftest_controls(root: Path) -> tuple[str, str]:
         for rel in REQUIRED_DIST_ROUTES:
             target = d / rel
             target.parent.mkdir(parents=True, exist_ok=True)
-            meta = '<meta name="robots" content="noindex, nofollow">' if rel in UNLISTED_PRIVACY_ROUTES else ""
+            meta = '<meta name="robots" content="noindex, nofollow">' if rel in UNLISTED_ROUTES else ""
             body = prompt if rel == AGENT_OS_ROUTE else "ok"
             target.write_text(page(body, share + meta), encoding="utf-8")
         (d / "card.png").write_bytes(png)

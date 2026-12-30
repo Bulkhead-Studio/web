@@ -16,6 +16,7 @@ uv run scripts/build-type.py          # after using a character the font was cut
 ## Non-Negotiable Site Invariants
 
 - **Methodology (BPINP):** Follow BPINP (Best Part Is No Part) — keep changes clean and minimal, and research SOTA / existing solutions outside the repo before reinventing the wheel.
+- **Git:** Work directly on `main` with linear commits (no feature branches, worktrees, or PRs); run the fast gate before pushing.
 - **Say almost nothing:** `/`, `/privacy` and `/support` name no technology and no project. The home page is one quiet idea on one screen: a ship cut open, whose rooms flood one by one. No page explains it. No docs site, no `docs/`.
 - **Quiet, and exact:** thin lines, four colours, one typeface. Every line ends on something and every object is recognisable at a glance; look at it zoomed in, in every state, before showing it. The plain pages float one of the ship's loose things on the same sea. Call the `juice` taste skill, where installed, before designing a page.
 - **Fast, and no trackers:** no third-party request, cookie or analytics; strict CSP with no inline code; first load within the budget in `check-invariants.py`; plain pages ship no script.

@@ -5,6 +5,7 @@
   "type": "module",
   "description": "bulkhead.studio, the site of Bulkhead Studio",
   "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",

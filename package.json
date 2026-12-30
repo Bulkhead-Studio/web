@@ -14,7 +14,7 @@
     "check": "./scripts/check-invariants.py && ./scripts/check-invariants.py --self-test"
   },
   "dependencies": {
-    "astro": "5.18.2"
+    "astro": "7.4.7"
   },
   "devDependencies": {
     "wrangler": "4.172.1"
